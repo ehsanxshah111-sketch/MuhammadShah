@@ -1,101 +1,74 @@
 // =============================================
-// GITHUB DATA SYNC - SHARED ACROSS ALL DEVICES
+// GITHUB DATA SYNC - SIMPLE VERSION
 // =============================================
 
-const GITHUB_USERNAME = 'ehsanshah111-skech';
-const GITHUB_REPO = 'isp-manager';
-const GITHUB_BRANCH = 'main';
-
-// GitHub raw URLs for data files
-const CUSTOMERS_URL = `https://raw.githubusercontent.com/${GITHUB_USERNAME}/${GITHUB_REPO}/${GITHUB_BRANCH}/data/customers.json`;
-const EXPENSES_URL = `https://raw.githubusercontent.com/${GITHUB_USERNAME}/${GITHUB_REPO}/${GITHUB_BRANCH}/data/expenses.json`;
-const USERS_URL = `https://raw.githubusercontent.com/${GITHUB_USERNAME}/${GITHUB_REPO}/${GITHUB_BRANCH}/data/users.json`;
-
 // =============================================
-// LOAD DATA FROM GITHUB ON PAGE LOAD
+// LOAD DATA FROM GITHUB - MANUAL
 // =============================================
 
-async function loadAllDataFromGitHub() {
+async function loadDataFromGitHub() {
     console.log('📥 Loading data from GitHub...');
-    let loaded = false;
-
+    
     try {
-        // Load customers
-        const customersResponse = await fetch(CUSTOMERS_URL);
-        if (customersResponse.ok) {
-            const customers = await customersResponse.json();
+        // Load customers from GitHub raw URL
+        const response = await fetch('https://raw.githubusercontent.com/ehsanshah111-skech/isp-manager/main/data/customers.json');
+        
+        if (response.ok) {
+            const customers = await response.json();
             if (Array.isArray(customers) && customers.length > 0) {
                 localStorage.setItem('customersData', JSON.stringify(customers));
                 console.log('✅ Loaded ' + customers.length + ' customers from GitHub');
-                loaded = true;
+                showToast('✅ Loaded ' + customers.length + ' customers from GitHub!');
+                location.reload();
+                return true;
             }
-        }
-
-        // Load expenses
-        const expensesResponse = await fetch(EXPENSES_URL);
-        if (expensesResponse.ok) {
-            const expenses = await expensesResponse.json();
-            if (Array.isArray(expenses)) {
-                localStorage.setItem('expensesData', JSON.stringify(expenses));
-                console.log('✅ Loaded ' + expenses.length + ' expenses from GitHub');
-                loaded = true;
-            }
-        }
-
-        if (loaded) {
-            console.log('✅ All data loaded from GitHub successfully!');
-            showToast('✅ Data loaded from GitHub!');
-            // Reload page to show data
-            setTimeout(() => location.reload(), 500);
         } else {
-            console.log('⚠️ No data found on GitHub');
+            console.log('❌ Failed to load from GitHub. Status:', response.status);
+            showToast('❌ Failed to load data from GitHub. Check console.', 'error');
+            return false;
         }
     } catch (e) {
-        console.log('⚠️ Could not load from GitHub:', e.message);
+        console.log('❌ Error loading from GitHub:', e.message);
+        showToast('❌ Error loading data: ' + e.message, 'error');
+        return false;
     }
 }
 
 // =============================================
-// CHECK AND LOAD ON PAGE START
+// LOAD CUSTOMERS FROM LOCALSTORAGE
 // =============================================
 
-// Run when page loads
-document.addEventListener('DOMContentLoaded', function() {
-    // Check if data exists in localStorage
-    const localCustomers = JSON.parse(localStorage.getItem('customersData') || '[]');
-    if (localCustomers.length === 0) {
-        // If no local data, load from GitHub
-        setTimeout(loadAllDataFromGitHub, 500);
-    } else {
-        console.log('📦 Using local data: ' + localCustomers.length + ' customers');
-    }
-});
-
-// =============================================
-// MANUAL LOAD FUNCTION (for button click)
-// =============================================
-
-function loadCustomersFromGitHub() {
-    loadAllDataFromGitHub();
+function getCustomers() {
+    try {
+        const data = localStorage.getItem('customersData');
+        if (data) {
+            const parsed = JSON.parse(data);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+                return parsed;
+            }
+        }
+    } catch(e) {}
+    return [];
 }
 
 // =============================================
-// EXPOSE FUNCTIONS
+// SAVE CUSTOMERS TO LOCALSTORAGE
 // =============================================
 
-window.loadAllDataFromGitHub = loadAllDataFromGitHub;
-window.loadCustomersFromGitHub = loadCustomersFromGitHub;
+function saveCustomers(data) {
+    localStorage.setItem('customersData', JSON.stringify(data));
+    window.dispatchEvent(new Event('storage'));
+}
 
 // =============================================
-// ACTIVITY LOG FUNCTIONS
+// ACTIVITY LOG
 // =============================================
 
 function getActivityLog() {
     try {
         const data = localStorage.getItem('activityLog');
         if (data) {
-            const parsed = JSON.parse(data);
-            if (Array.isArray(parsed)) { return parsed; }
+            return JSON.parse(data);
         }
     } catch(e) {}
     return [];
@@ -105,11 +78,10 @@ function logActivity(action, details = '') {
     const logs = getActivityLog();
     const user = localStorage.getItem('username') || 'admin';
     const now = new Date();
-    const timestamp = now.toISOString();
     
     logs.unshift({
         id: Date.now(),
-        timestamp: timestamp,
+        timestamp: now.toISOString(),
         user: user,
         action: action,
         details: details,
@@ -120,15 +92,12 @@ function logActivity(action, details = '') {
     if (logs.length > 500) { logs.length = 500; }
     localStorage.setItem('activityLog', JSON.stringify(logs));
     window.dispatchEvent(new Event('storage'));
-    console.log(`📝 Activity Logged: ${action} - ${details}`);
-    return true;
 }
 
 function clearActivityLog() {
-    if (confirm('Are you sure you want to clear all activity logs?')) {
+    if (confirm('Clear all activity logs?')) {
         localStorage.setItem('activityLog', JSON.stringify([]));
         showToast('Activity log cleared!');
-        window.dispatchEvent(new Event('storage'));
     }
 }
 
@@ -181,10 +150,26 @@ function showToast(message, type = 'success') {
 }
 
 // =============================================
-// EXPOSE ACTIVITY LOG FUNCTIONS
+// EXPOSE FUNCTIONS
 // =============================================
 
+window.loadDataFromGitHub = loadDataFromGitHub;
+window.getCustomers = getCustomers;
+window.saveCustomers = saveCustomers;
 window.getActivityLog = getActivityLog;
 window.logActivity = logActivity;
 window.clearActivityLog = clearActivityLog;
 window.showToast = showToast;
+
+// =============================================
+// AUTO-LOAD ON PAGE START
+// =============================================
+
+document.addEventListener('DOMContentLoaded', function() {
+    const customers = getCustomers();
+    if (customers.length === 0) {
+        console.log('📦 No local data found. Please click "Load Data from GitHub"');
+    } else {
+        console.log('📦 Local data found: ' + customers.length + ' customers');
+    }
+});
