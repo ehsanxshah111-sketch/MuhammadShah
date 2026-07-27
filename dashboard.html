@@ -278,9 +278,9 @@
                 <h1>Dashboard <span>· Real-time Overview</span></h1>
             </div>
             <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-                <!-- ===== LOAD DATA FROM GITHUB BUTTON ===== -->
+                <!-- ===== LOAD CUSTOMERS BUTTON ===== -->
                 <button class="load-btn" onclick="loadDataFromGitHub()">
-                    <i class="fas fa-database"></i> Load Data from GitHub
+                    <i class="fas fa-users"></i> Load Customers
                 </button>
                 <button class="theme-toggle" onclick="toggleTheme()">
                     <i class="fas fa-moon" id="themeIcon"></i>
@@ -377,14 +377,13 @@
         async function loadDataFromGitHub() {
             const toast = document.getElementById('syncToast');
             const msg = document.getElementById('syncMessage');
-            msg.textContent = 'Loading data from GitHub...';
+            msg.textContent = 'Loading customers from GitHub...';
             toast.style.background = '#fd7e14';
             toast.classList.add('show');
             
             try {
                 console.log('📥 Loading dashboard data from GitHub...');
                 
-                // Load customers.json from GitHub RAW
                 const response = await fetch(`${GITHUB_RAW_URL}/data/customers.json`);
                 
                 if (!response.ok) {
@@ -394,18 +393,14 @@
                 const customers = await response.json();
                 console.log(`✅ Loaded ${customers.length} customers from GitHub`);
                 
-                // Save to localStorage
                 localStorage.setItem('customersData', JSON.stringify(customers));
                 
-                // Update the display
                 renderDashboard();
                 
-                // Show success
-                msg.textContent = `✅ Loaded ${customers.length} customers from GitHub!`;
+                msg.textContent = `✅ Loaded ${customers.length} customers!`;
                 toast.style.background = '#28a745';
                 setTimeout(() => { toast.classList.remove('show'); }, 3000);
                 
-                // Log activity
                 logActivity('Data Loaded', `Loaded ${customers.length} customers from GitHub on Dashboard`);
                 
             } catch (error) {
