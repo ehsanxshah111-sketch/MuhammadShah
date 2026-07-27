@@ -138,6 +138,21 @@
         }
         .theme-toggle:hover { transform: scale(1.05); }
 
+        .load-btn {
+            padding: 8px 18px;
+            background: #fd7e14;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .load-btn:hover { background: #e66a0b; transform: translateY(-2px); }
+
         .filter-bar { display: flex; gap: 12px; flex-wrap: wrap; align-items: center;
             background: var(--bg-filter); padding: 12px 20px; border-radius: 12px;
             border: 1px solid var(--border-color); margin-bottom: 20px;
@@ -431,6 +446,10 @@
                 <h1>Customers <span>· Manage all clients</span></h1>
             </div>
             <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                <!-- ===== LOAD DATA FROM GITHUB BUTTON ===== -->
+                <button class="load-btn" onclick="loadCustomersFromGitHub()">
+                    <i class="fas fa-database"></i> Load Data from GitHub
+                </button>
                 <button class="theme-toggle" onclick="toggleTheme()">
                     <i class="fas fa-moon" id="themeIcon"></i>
                     <span id="themeText">Dark Mode</span>
@@ -641,7 +660,7 @@
             visible.textContent = data.length;
 
             if (data.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:40px;color:var(--text-muted);">No customers found</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:40px;color:var(--text-muted);">No customers found. Click "Load Data from GitHub" to load.</td></tr>`;
                 return;
             }
 
