@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ISP Management · Login</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+        /* ===== CSS VARIABLES FOR THEMES ===== */
+        :root {
+            --bg-primary: #f0f4f9;
+            --bg-card: #ffffff;
+            --text-primary: #1a2a3a;
+            --text-muted: #6b7f99;
+            --border-color: #e2eaf2;
+            --shadow: 0 20px 60px rgba(0,0,0,0.1);
+            --input-bg: #f8faff;
+            --input-border: #e2eaf2;
+            --gradient-start: #0b2b4a;
+            --gradient-end: #1a4a7a;
+            --transition: 0.3s ease;
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0d1117;
+            --bg-card: #161b22;
+            --text-primary: #e6edf3;
+            --text-muted: #8b949e;
+            --border-color: #30363d;
+            --shadow: 0 20px 60px rgba(0,0,0,0.5);
+            --input-bg: #0d1117;
+            --input-border: #30363d;
+            --gradient-start: #0d1117;
+            --gradient-end: #161b22;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: var(--bg-primary);
+            transition: background var(--transition);
+        }
+        .login-box {
+            background: var(--bg-card);
+            border-radius: 24px;
+            padding: 40px 36px;
+            width: 400px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            transition: all var(--transition);
+            position: relative;
+        }
+        .login-box .icon { text-align: center; font-size: 48px; color: #2a7de1; margin-bottom: 16px; }
+        .login-box h2 { text-align: center; font-size: 26px; color: var(--text-primary); margin-bottom: 8px; }
+        .login-box .sub { text-align: center; color: var(--text-muted); margin-bottom: 28px; }
+        .input-group { margin-bottom: 16px; }
+        .input-group label { display: block; font-weight: 600; color: var(--text-primary); margin-bottom: 4px; font-size: 14px; }
+        .input-group input {
+            width: 100%; padding: 12px 16px; border: 2px solid var(--input-border);
+            border-radius: 10px; font-size: 15px; transition: 0.2s;
+            background: var(--input-bg); color: var(--text-primary);
+        }
+        .input-group input:focus { border-color: #2a7de1; outline: none; }
+        .login-btn {
+            width: 100%; padding: 14px; background: #2a7de1; color: white;
+            border: none; border-radius: 10px; font-size: 16px; font-weight: 600;
+            cursor: pointer; margin-top: 8px; transition: 0.2s;
+        }
+        .login-btn:hover { background: #1a6ad0; transform: translateY(-2px); }
+        .error { color: #dc3545; text-align: center; margin-top: 12px; font-size: 14px; display: none; }
+        
+        .theme-toggle-login {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 40px;
+            padding: 10px 18px;
+            color: var(--text-primary);
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 999;
+            box-shadow: var(--shadow);
+        }
+        .theme-toggle-login:hover { transform: scale(1.05); }
+    </style>
+</head>
+<body>
+    <button class="theme-toggle-login" onclick="toggleTheme()">
+        <i class="fas fa-moon" id="themeIcon"></i>
+        <span id="themeText">Dark Mode</span>
+    </button>
+
+    <div class="login-box">
+        <div class="icon"><i class="fas fa-wifi"></i></div>
+        <h2>ISP Management</h2>
+        <p class="sub">Sign in to your account</p>
+        <form id="loginForm">
+            <div class="input-group">
+                <label>Username</label>
+                <input type="text" id="username" value="admin" required />
+            </div>
+            <div class="input-group">
+                <label>Password</label>
+                <input type="password" id="password" placeholder="Enter your password" required />
+            </div>
+            <button type="submit" class="login-btn">Sign In</button>
+            <div id="error" class="error">Invalid credentials</div>
+        </form>
+    </div>
+
+    <script>
+        // =============================================
+        // THEME
+        // =============================================
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeUI(newTheme);
+        }
+
+        function updateThemeUI(theme) {
+            const icon = document.getElementById('themeIcon');
+            const text = document.getElementById('themeText');
+            if (theme === 'dark') {
+                icon.className = 'fas fa-sun';
+                text.textContent = 'Light Mode';
+            } else {
+                icon.className = 'fas fa-moon';
+                text.textContent = 'Dark Mode';
+            }
+        }
+
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            updateThemeUI(savedTheme);
+        }
+
+        // =============================================
+        // GET STORED PASSWORD
+        // =============================================
+
+        function getStoredPassword() {
+            try {
+                const data = localStorage.getItem('userSettings');
+                if (data) {
+                    const parsed = JSON.parse(data);
+                    if (parsed && parsed.password) {
+                        return parsed.password;
+                    }
+                }
+            } catch(e) {}
+            return 'admin123'; // Default password if nothing is saved
+        }
+
+        // =============================================
+        // LOGIN
+        // =============================================
+
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const user = document.getElementById('username').value;
+            const pass = document.getElementById('password').value;
+            const storedPassword = getStoredPassword();
+
+            if (user === 'admin' && pass === storedPassword) {
+                localStorage.setItem('loggedIn', 'true');
+                localStorage.setItem('username', user);
+                window.location.href = 'dashboard.html';
+            } else {
+                document.getElementById('error').style.display = 'block';
+            }
+        });
+
+        // =============================================
+        // AUTO REDIRECT IF ALREADY LOGGED IN
+        // =============================================
+
+        if (localStorage.getItem('loggedIn') === 'true') {
+            window.location.href = 'dashboard.html';
+        }
+
+        // =============================================
+        // INIT
+        // =============================================
+
+        loadTheme();
+    </script>
+</body>
+</html>

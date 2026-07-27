@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Customers · ISP Muhammad Shah</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+        :root {
+            --bg-primary: #f0f4f9;
+            --bg-secondary: #ffffff;
+            --bg-sidebar: #0b2b4a;
+            --bg-sidebar-hover: rgba(255,255,255,0.08);
+            --bg-card: #ffffff;
+            --bg-filter: #ffffff;
+            --bg-table-header: #ffffff;
+            --bg-modal: #ffffff;
+            --text-primary: #1a2a3a;
+            --text-secondary: #0b2b4a;
+            --text-muted: #6b7f99;
+            --text-white: #ffffff;
+            --border-color: #e9eef4;
+            --border-input: #e2eaf2;
+            --shadow: 0 2px 8px rgba(0,0,0,0.04);
+            --shadow-hover: 0 8px 25px rgba(0,0,0,0.08);
+            --shadow-modal: 0 20px 60px rgba(0,0,0,0.15);
+            --input-bg: #f8faff;
+            --status-active-bg: #d4edda;
+            --status-active-text: #155724;
+            --status-cutoff-bg: #f8d7da;
+            --status-cutoff-text: #721c24;
+            --status-disable-bg: #e2e3e5;
+            --status-disable-text: #383d41;
+            --status-unpaid-bg: #f8d7da;
+            --status-unpaid-text: #721c24;
+            --status-paid-bg: #d4edda;
+            --status-paid-text: #155724;
+            --status-advanced-bg: #cce5ff;
+            --status-advanced-text: #004085;
+            --status-free-bg: #e2e3e5;
+            --status-free-text: #383d41;
+            --transition: 0.3s ease;
+            --toast-bg: #28a745;
+            --toast-text: #ffffff;
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0d1117;
+            --bg-secondary: #161b22;
+            --bg-sidebar: #0d1117;
+            --bg-sidebar-hover: rgba(255,255,255,0.05);
+            --bg-card: #161b22;
+            --bg-filter: #161b22;
+            --bg-table-header: #161b22;
+            --bg-modal: #161b22;
+            --text-primary: #e6edf3;
+            --text-secondary: #f0f6fc;
+            --text-muted: #8b949e;
+            --text-white: #e6edf3;
+            --border-color: #30363d;
+            --border-input: #30363d;
+            --shadow: 0 2px 8px rgba(0,0,0,0.3);
+            --shadow-hover: 0 8px 25px rgba(0,0,0,0.4);
+            --shadow-modal: 0 20px 60px rgba(0,0,0,0.5);
+            --input-bg: #0d1117;
+            --status-active-bg: #1a3a2a;
+            --status-active-text: #7ee8a0;
+            --status-cutoff-bg: #3a1a1a;
+            --status-cutoff-text: #f8a0a0;
+            --status-disable-bg: #2d2d2d;
+            --status-disable-text: #b0b0b0;
+            --status-unpaid-bg: #3a1a1a;
+            --status-unpaid-text: #f8a0a0;
+            --status-paid-bg: #1a3a2a;
+            --status-paid-text: #7ee8a0;
+            --status-advanced-bg: #1a2a4a;
+            --status-advanced-text: #80b8ff;
+            --status-free-bg: #2d2d2d;
+            --status-free-text: #b0b0b0;
+            --toast-bg: #28a745;
+            --toast-text: #ffffff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { background: var(--bg-primary); color: var(--text-primary); transition: background var(--transition), color var(--transition); }
+        button { cursor: pointer; }
+        
+        .sidebar {
+            position: fixed; left: 0; top: 0; width: 250px; height: 100vh;
+            background: var(--bg-sidebar); color: var(--text-white); padding: 24px 0;
+            overflow-y: auto; z-index: 1000; transition: transform 0.3s, background var(--transition);
+        }
+        .sidebar-brand { padding: 0 24px 28px; font-size: 22px; font-weight: 700;
+            border-bottom: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; gap: 12px; }
+        .sidebar-brand i { color: #4a9eff; font-size: 28px; }
+        .sidebar-brand span { color: white; }
+        .sidebar-menu { padding: 20px 12px; }
+        .sidebar-menu .label { font-size: 11px; text-transform: uppercase; color: rgba(255,255,255,0.35);
+            padding: 0 12px 8px; letter-spacing: 1px; }
+        .sidebar-menu a { display: flex; align-items: center; gap: 14px; padding: 12px 16px;
+            border-radius: 12px; color: rgba(255,255,255,0.7); font-weight: 500;
+            transition: 0.2s; margin-bottom: 2px; text-decoration: none; }
+        .sidebar-menu a:hover { background: var(--bg-sidebar-hover); color: white; }
+        .sidebar-menu a.active { background: #2a7de1; color: white; }
+        .sidebar-menu a i { width: 20px; }
+        .sidebar-footer { padding: 20px 24px; border-top: 1px solid rgba(255,255,255,0.08); }
+        .sidebar-footer button { width: 100%; padding: 10px; background: rgba(255,255,255,0.08);
+            border: none; border-radius: 10px; color: rgba(255,255,255,0.7);
+            font-weight: 500; transition: 0.2s; cursor: pointer; }
+        .sidebar-footer button:hover { background: rgba(255,255,255,0.15); color: white; }
+        
+        .main-content { margin-left: 250px; padding: 24px 32px; min-height: 100vh; }
+        .top-bar { display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+        .top-bar h1 { font-size: 26px; font-weight: 700; color: var(--text-secondary); }
+        .top-bar h1 span { color: var(--text-muted); font-weight: 400; font-size: 16px; }
+        
+        .user-badge { display: flex; align-items: center; gap: 10px; padding: 8px 18px;
+            background: var(--bg-card); border-radius: 40px; border: 1px solid var(--border-color); }
+        .user-badge i { color: #2a7de1; font-size: 18px; }
+        .user-badge span { color: var(--text-primary); }
+        
+        .logout-btn { background: none; border: none; color: var(--text-muted); font-size: 18px;
+            cursor: pointer; padding: 8px; transition: 0.2s; }
+        .logout-btn:hover { color: #dc3545; }
+
+        .theme-toggle {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 40px;
+            padding: 8px 14px;
+            color: var(--text-primary);
+            font-size: 16px;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .theme-toggle:hover { transform: scale(1.05); }
+
+        .filter-bar { display: flex; gap: 12px; flex-wrap: wrap; align-items: center;
+            background: var(--bg-filter); padding: 12px 20px; border-radius: 12px;
+            border: 1px solid var(--border-color); margin-bottom: 20px;
+            transition: background var(--transition), border var(--transition); }
+        .filter-bar label { font-weight: 500; color: var(--text-muted); font-size: 14px; }
+        .filter-bar select, .filter-bar input { padding: 6px 12px; border: 2px solid var(--border-input);
+            border-radius: 8px; font-size: 14px; background: var(--input-bg); color: var(--text-primary);
+            cursor: pointer; transition: background var(--transition), color var(--transition), border var(--transition); }
+        .filter-bar select:focus, .filter-bar input:focus { border-color: #2a7de1; outline: none; }
+
+        .add-btn {
+            padding: 8px 20px;
+            background: #2a7de1;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .add-btn:hover { background: #1a6ad0; transform: translateY(-2px); }
+
+        .table-container { background: var(--bg-card); border-radius: 16px; border: 1px solid var(--border-color); padding: 20px 24px;
+            transition: background var(--transition), border var(--transition); }
+        .table-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px; }
+        .table-header h3 { font-size: 18px; color: var(--text-secondary); }
+        .table-responsive { overflow-x: auto; max-height: 550px; overflow-y: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th { text-align: left; padding: 10px 10px 10px 0; color: var(--text-muted);
+            font-weight: 600; border-bottom: 2px solid var(--border-color); position: sticky; top: 0; background: var(--bg-table-header); z-index: 10;
+            transition: background var(--transition), color var(--transition), border var(--transition); }
+        td { padding: 9px 10px 9px 0; border-bottom: 1px solid var(--border-color); color: var(--text-primary);
+            transition: border var(--transition), color var(--transition); }
+        
+        .status-badge { display: inline-block; padding: 3px 12px; border-radius: 40px; font-size: 11px; font-weight: 600; }
+        .status-badge.active { background: var(--status-active-bg); color: var(--status-active-text); }
+        .status-badge.cut-off { background: var(--status-cutoff-bg); color: var(--status-cutoff-text); }
+        .status-badge.disable { background: var(--status-disable-bg); color: var(--status-disable-text); }
+        .status-badge.unpaid { background: var(--status-unpaid-bg); color: var(--status-unpaid-text); }
+        .status-badge.paid { background: var(--status-paid-bg); color: var(--status-paid-text); }
+        .status-badge.advanced { background: var(--status-advanced-bg); color: var(--status-advanced-text); }
+        .status-badge.free { background: var(--status-free-bg); color: var(--status-free-text); }
+
+        .inline-select {
+            padding: 4px 8px;
+            border: 2px solid var(--border-input);
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            background: var(--input-bg);
+            color: var(--text-primary);
+            cursor: pointer;
+            outline: none;
+            transition: all 0.2s;
+            min-width: 100px;
+        }
+        .inline-select:focus { border-color: #2a7de1; box-shadow: 0 0 0 3px rgba(42,125,225,0.2); }
+        .inline-select option { background: var(--bg-card); color: var(--text-primary); }
+
+        .action-btn { background: none; border: none; color: var(--text-muted); cursor: pointer;
+            padding: 4px 8px; font-size: 14px; transition: 0.2s; }
+        .action-btn:hover { color: #2a7de1; }
+        .action-btn.danger:hover { color: #dc3545; }
+        .action-btn.success:hover { color: #28a745; }
+
+        .mobile-toggle { display: none; background: none; border: none; font-size: 24px;
+            color: var(--text-secondary); cursor: pointer; }
+        .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 999; }
+        .overlay.active { display: block; }
+        .count-info { display: flex; justify-content: space-between; color: var(--text-muted); font-size: 14px; margin-top: 12px; flex-wrap: wrap; gap: 8px; }
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+        }
+        .modal.active { display: flex; }
+        .modal-box {
+            background: var(--bg-modal);
+            border-radius: 20px;
+            padding: 32px;
+            width: 520px;
+            max-width: 95%;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-modal);
+            transition: background var(--transition), border var(--transition);
+        }
+        .modal-box h3 { margin-bottom: 20px; color: var(--text-secondary); display: flex; align-items: center; gap: 12px; }
+        .modal-box h3 i { color: #2a7de1; }
+        .modal-box .input-group { margin-bottom: 14px; }
+        .modal-box .input-group label { display: block; font-weight: 500; color: var(--text-secondary);
+            margin-bottom: 4px; font-size: 14px; }
+        .modal-box .input-group input, .modal-box .input-group select {
+            width: 100%; padding: 10px 14px; border: 2px solid var(--border-input);
+            border-radius: 10px; font-size: 14px; background: var(--input-bg); color: var(--text-primary);
+            transition: background var(--transition), color var(--transition), border var(--transition); }
+        .modal-box .input-group input:focus, .modal-box .input-group select:focus {
+            border-color: #2a7de1; outline: none; }
+        .modal-actions { display: flex; gap: 12px; margin-top: 20px; }
+        .modal-actions button { padding: 10px 24px; border: none; border-radius: 10px;
+            font-weight: 500; cursor: pointer; transition: 0.2s; }
+        .modal-actions .save-btn { background: #2a7de1; color: white; }
+        .modal-actions .save-btn:hover { background: #1a6ad0; transform: translateY(-2px); }
+        .modal-actions .cancel-btn { background: var(--border-color); color: var(--text-primary); }
+        .modal-actions .cancel-btn:hover { background: var(--text-muted); color: white; }
+
+        #toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: var(--toast-bg);
+            color: var(--toast-text);
+            padding: 14px 28px;
+            border-radius: 12px;
+            font-weight: 500;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+            z-index: 9999;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            max-width: 400px;
+        }
+        #toast.show { transform: translateY(0); opacity: 1; }
+        #toast i { font-size: 18px; }
+
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); }
+            .main-content { margin-left: 0; padding: 16px; }
+            .mobile-toggle { display: block; }
+            .filter-bar { flex-direction: column; align-items: stretch; }
+            .filter-bar select, .filter-bar input { width: 100%; }
+            .top-bar { flex-direction: column; align-items: stretch; }
+            .top-bar > div:last-child { display: flex; flex-wrap: wrap; gap: 8px; }
+            .modal-box { padding: 20px; width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand"><i class="fas fa-wifi"></i><span>ISP Muhammad Shah</span></div>
+        <nav class="sidebar-menu">
+            <div class="label">Main</div>
+            <a href="dashboard.html"><i class="fas fa-chart-pie"></i> Dashboard</a>
+            <a href="customers.html" class="active"><i class="fas fa-users"></i> Customers</a>
+            <a href="payments.html"><i class="fas fa-credit-card"></i> Payments</a>
+            <a href="reports.html"><i class="fas fa-file-alt"></i> Reports</a>
+            <div class="label" style="margin-top:20px;">Management</div>
+            <a href="expenses.html"><i class="fas fa-money-bill-wave"></i> Expenses</a>
+            <div class="label">Administration</div>
+            <a href="users.html"><i class="fas fa-users-cog"></i> Users</a>
+            <a href="activity.html"><i class="fas fa-history"></i> Activity Log</a>
+            <div class="label">Settings</div>
+            <a href="settings.html"><i class="fas fa-cog"></i> Settings</a>
+        </nav>
+        <div class="sidebar-footer">
+            <button onclick="handleLogout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+        </div>
+    </aside>
+
+    <div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+    <!-- ===== ADD MODAL ===== -->
+    <div class="modal" id="addModal">
+        <div class="modal-box">
+            <h3><i class="fas fa-user-plus"></i> Add New Customer</h3>
+            <form id="addCustomerForm">
+                <div class="input-group">
+                    <label>Customer Name *</label>
+                    <input type="text" id="newName" placeholder="Enter customer name" required />
+                </div>
+                <div class="input-group">
+                    <label>Customer ID *</label>
+                    <input type="text" id="newId" placeholder="Enter unique ID" required />
+                </div>
+                <div class="input-group">
+                    <label>Monthly Fee (PKR) *</label>
+                    <input type="number" id="newMonthly" placeholder="Enter monthly fee" required />
+                </div>
+                <div class="input-group">
+                    <label>Pending Dues (PKR)</label>
+                    <input type="number" id="newDues" placeholder="Enter pending dues" value="0" />
+                </div>
+                <div class="input-group">
+                    <label>Phone Number</label>
+                    <input type="text" id="newPhone" placeholder="e.g., 0300-1234567" />
+                </div>
+                <div class="input-group">
+                    <label>Connection Date *</label>
+                    <input type="date" id="newJoinDate" required />
+                </div>
+                <div class="input-group">
+                    <label>Status *</label>
+                    <select id="newStatus">
+                        <option value="Active">Active</option>
+                        <option value="Cut Off">Cut Off</option>
+                        <option value="Disable">Disable</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Payment Status *</label>
+                    <select id="newPayment">
+                        <option value="Unpaid">Unpaid</option>
+                        <option value="Paid">Paid</option>
+                        <option value="1 YEAR ADVANCED">1 YEAR ADVANCED</option>
+                        <option value="FREE">FREE</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="save-btn"><i class="fas fa-save"></i> Add Customer</button>
+                    <button type="button" class="cancel-btn" onclick="closeModal('addModal')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===== EDIT MODAL ===== -->
+    <div class="modal" id="editModal">
+        <div class="modal-box">
+            <h3><i class="fas fa-edit"></i> Edit Customer</h3>
+            <form id="editCustomerForm">
+                <input type="hidden" id="editOriginalId" />
+                <div class="input-group">
+                    <label>Customer Name *</label>
+                    <input type="text" id="editName" required />
+                </div>
+                <div class="input-group">
+                    <label>Customer ID *</label>
+                    <input type="text" id="editId" required />
+                </div>
+                <div class="input-group">
+                    <label>Monthly Fee (PKR) *</label>
+                    <input type="number" id="editMonthly" required />
+                </div>
+                <div class="input-group">
+                    <label>Pending Dues (PKR)</label>
+                    <input type="number" id="editDues" value="0" />
+                </div>
+                <div class="input-group">
+                    <label>Phone Number</label>
+                    <input type="text" id="editPhone" placeholder="e.g., 0300-1234567" />
+                </div>
+                <div class="input-group">
+                    <label>Connection Date *</label>
+                    <input type="date" id="editJoinDate" required />
+                </div>
+                <div class="input-group">
+                    <label>Status *</label>
+                    <select id="editStatus">
+                        <option value="Active">Active</option>
+                        <option value="Cut Off">Cut Off</option>
+                        <option value="Disable">Disable</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Payment Status *</label>
+                    <select id="editPayment">
+                        <option value="Unpaid">Unpaid</option>
+                        <option value="Paid">Paid</option>
+                        <option value="1 YEAR ADVANCED">1 YEAR ADVANCED</option>
+                        <option value="FREE">FREE</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="save-btn"><i class="fas fa-save"></i> Update Customer</button>
+                    <button type="button" class="cancel-btn" onclick="closeModal('editModal')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast"><i class="fas fa-check-circle"></i> <span id="toastMessage">Success!</span></div>
+
+    <main class="main-content">
+        <div class="top-bar">
+            <div>
+                <button class="mobile-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+                <h1>Customers <span>· Manage all clients</span></h1>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                <button class="theme-toggle" onclick="toggleTheme()">
+                    <i class="fas fa-moon" id="themeIcon"></i>
+                    <span id="themeText">Dark Mode</span>
+                </button>
+                <div class="user-badge"><i class="fas fa-user-circle"></i><span id="userDisplay">admin</span></div>
+                <button class="logout-btn" onclick="handleLogout()"><i class="fas fa-sign-out-alt"></i></button>
+            </div>
+        </div>
+
+        <!-- FILTER BAR -->
+        <div class="filter-bar">
+            <label><i class="fas fa-search"></i></label>
+            <input type="text" id="searchInput" placeholder="Search by name or ID..." onkeyup="filterTable()" />
+            <label>Status:</label>
+            <select id="statusFilter" onchange="filterTable()">
+                <option value="all">All Status</option>
+                <option value="Active">Active</option>
+                <option value="Cut Off">Cut Off</option>
+                <option value="Disable">Disable</option>
+            </select>
+            <label>Payment:</label>
+            <select id="paymentFilter" onchange="filterTable()">
+                <option value="all">All Payment</option>
+                <option value="Unpaid">Unpaid</option>
+                <option value="Paid">Paid</option>
+                <option value="1 YEAR ADVANCED">Advanced</option>
+                <option value="FREE">FREE</option>
+            </select>
+            <label>Month:</label>
+            <select id="monthFilter" onchange="filterTable()">
+                <option value="all">All Months</option>
+                <option value="Jan">January</option>
+                <option value="Feb">February</option>
+                <option value="Mar">March</option>
+                <option value="Apr">April</option>
+                <option value="May">May</option>
+                <option value="Jun">June</option>
+                <option value="Jul">July</option>
+                <option value="Aug">August</option>
+                <option value="Sep">September</option>
+                <option value="Oct">October</option>
+                <option value="Nov">November</option>
+                <option value="Dec">December</option>
+            </select>
+            <button class="add-btn" onclick="openAddModal()"><i class="fas fa-plus"></i> Add Customer</button>
+        </div>
+
+        <!-- TABLE -->
+        <div class="table-container">
+            <div class="table-header">
+                <h3><i class="fas fa-list"></i> All Customers (<span id="totalCount">0</span>)</h3>
+                <span style="color:var(--text-muted);font-size:14px;">Total Dues: <strong id="totalDuesDisplay">PKR 0</strong></span>
+            </div>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Name</th>
+                            <th>Customer ID</th>
+                            <th>Monthly Fee</th>
+                            <th>Pending Dues</th>
+                            <th>Phone</th>
+                            <th>Connection Date</th>
+                            <th>Status</th>
+                            <th>Payment</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="customerTableBody"></tbody>
+                </table>
+            </div>
+            <div class="count-info">
+                <span>Showing <span id="visibleCount">0</span> customers</span>
+                <span>Total Dues: <strong id="totalDues">PKR 0</strong></span>
+            </div>
+        </div>
+    </main>
+
+    <script src="js/backup.js"></script>
+    <script>
+        // =============================================
+        // THEME
+        // =============================================
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeUI(newTheme);
+        }
+
+        function updateThemeUI(theme) {
+            const icon = document.getElementById('themeIcon');
+            const text = document.getElementById('themeText');
+            if (theme === 'dark') {
+                icon.className = 'fas fa-sun';
+                text.textContent = 'Light Mode';
+            } else {
+                icon.className = 'fas fa-moon';
+                text.textContent = 'Dark Mode';
+            }
+        }
+
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            updateThemeUI(savedTheme);
+        }
+
+        // =============================================
+        // MODALS
+        // =============================================
+
+        function openModal(id) {
+            document.getElementById(id).classList.add('active');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+            document.getElementById(id).querySelector('form')?.reset();
+        }
+
+        function openAddModal() {
+            document.getElementById('newJoinDate').value = new Date().toISOString().slice(0, 10);
+            openModal('addModal');
+        }
+
+        function openEditModal(customerId) {
+            const customers = getCustomers();
+            const c = customers.find(c => c.id === customerId);
+            if (!c) return;
+
+            document.getElementById('editOriginalId').value = c.id;
+            document.getElementById('editName').value = c.name;
+            document.getElementById('editId').value = c.id;
+            document.getElementById('editMonthly').value = c.monthly;
+            document.getElementById('editDues').value = c.pendingDues || 0;
+            document.getElementById('editPhone').value = c.phone || '';
+            
+            if (c.connectionDate) {
+                const parts = c.connectionDate.split(' ');
+                const monthMap = {'Jan':'01','Feb':'02','Mar':'03','Apr':'04','May':'05','Jun':'06','Jul':'07','Aug':'08','Sep':'09','Oct':'10','Nov':'11','Dec':'12'};
+                const monthNum = monthMap[parts[0]] || '01';
+                const day = parts[1] || '01';
+                document.getElementById('editJoinDate').value = `2026-${monthNum}-${day}`;
+            } else {
+                document.getElementById('editJoinDate').value = '';
+            }
+            
+            document.getElementById('editStatus').value = c.status;
+            document.getElementById('editPayment').value = c.payment;
+            
+            openModal('editModal');
+        }
+
+        // =============================================
+        // DATA FUNCTIONS
+        // =============================================
+
+        function getCustomers() {
+            try {
+                const data = localStorage.getItem('customersData');
+                if (data) {
+                    const parsed = JSON.parse(data);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        return parsed;
+                    }
+                }
+            } catch(e) {}
+            return [];
+        }
+
+        function saveCustomers(data) {
+            localStorage.setItem('customersData', JSON.stringify(data));
+            window.dispatchEvent(new Event('storage'));
+        }
+
+        // =============================================
+        // BADGE
+        // =============================================
+
+        function getBadge(status) {
+            const map = {
+                'Active': 'active',
+                'Cut Off': 'cut-off',
+                'Disable': 'disable',
+                'Unpaid': 'unpaid',
+                'Paid': 'paid',
+                '1 YEAR ADVANCED': 'advanced',
+                'FREE': 'free'
+            };
+            const cls = map[status] || 'active';
+            return `<span class="status-badge ${cls}">${status}</span>`;
+        }
+
+        // =============================================
+        // RENDER
+        // =============================================
+
+        function renderCustomers(data) {
+            const tbody = document.getElementById('customerTableBody');
+            const total = document.getElementById('totalCount');
+            const visible = document.getElementById('visibleCount');
+            total.textContent = data.length;
+            visible.textContent = data.length;
+
+            if (data.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:40px;color:var(--text-muted);">No customers found</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = data.map((c, index) => `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td><strong>${c.name}</strong></td>
+                    <td>${c.id}</td>
+                    <td>PKR ${c.monthly.toLocaleString()}</td>
+                    <td style="color:${c.pendingDues > 0 ? '#dc3545' : 'var(--text-muted)'}; font-weight:${c.pendingDues > 0 ? '600' : '400'}">
+                        ${c.pendingDues > 0 ? 'PKR ' + c.pendingDues.toLocaleString() : '—'}
+                    </td>
+                    <td>${c.phone || '—'}</td>
+                    <td>${c.connectionDate || 'N/A'}</td>
+                    <td>
+                        <select class="inline-select" onchange="updateStatus('${c.id}', this.value)" 
+                                style="background:${c.status === 'Active' ? 'var(--status-active-bg)' : c.status === 'Cut Off' ? 'var(--status-cutoff-bg)' : 'var(--status-disable-bg)'};">
+                            <option value="Active" ${c.status === 'Active' ? 'selected' : ''}>🟢 Active</option>
+                            <option value="Cut Off" ${c.status === 'Cut Off' ? 'selected' : ''}>🔴 Cut Off</option>
+                            <option value="Disable" ${c.status === 'Disable' ? 'selected' : ''}>⚫ Disable</option>
+                        </select>
+                    </td>
+                    <td>
+                        <select class="inline-select" onchange="updatePayment('${c.id}', this.value)"
+                                style="background:${c.payment === 'Paid' ? 'var(--status-paid-bg)' : c.payment === '1 YEAR ADVANCED' ? 'var(--status-advanced-bg)' : c.payment === 'FREE' ? 'var(--status-free-bg)' : 'var(--status-unpaid-bg)'};">
+                            <option value="Unpaid" ${c.payment === 'Unpaid' ? 'selected' : ''}>🔴 Unpaid</option>
+                            <option value="Paid" ${c.payment === 'Paid' ? 'selected' : ''}>🟢 Paid</option>
+                            <option value="1 YEAR ADVANCED" ${c.payment === '1 YEAR ADVANCED' ? 'selected' : ''}>🔵 Advanced</option>
+                            <option value="FREE" ${c.payment === 'FREE' ? 'selected' : ''}>⚪ FREE</option>
+                        </select>
+                    </td>
+                    <td>
+                        <button class="action-btn" onclick="openEditModal('${c.id}')" title="Edit All">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="action-btn success" onclick="viewProfile('${c.id}')" title="View Profile">
+                            <i class="fas fa-user-circle"></i>
+                        </button>
+                        <button class="action-btn danger" onclick="deleteCustomer('${c.id}')" title="Delete">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // =============================================
+        // VIEW PROFILE
+        // =============================================
+
+        function viewProfile(customerId) {
+            window.location.href = `profile.html?id=${customerId}`;
+        }
+
+        // =============================================
+        // FILTER
+        // =============================================
+
+        function filterTable() {
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            const status = document.getElementById('statusFilter').value;
+            const payment = document.getElementById('paymentFilter').value;
+            const month = document.getElementById('monthFilter').value;
+            
+            const customers = getCustomers();
+            let filtered = customers.filter(c => {
+                const matchSearch = c.name.toLowerCase().includes(search) || c.id.toLowerCase().includes(search);
+                const matchStatus = status === 'all' || c.status === status;
+                const matchPayment = payment === 'all' || c.payment === payment;
+                let matchMonth = true;
+                if (month !== 'all') {
+                    const cMonth = c.connectionDate ? c.connectionDate.split(' ')[0] : '';
+                    matchMonth = cMonth === month;
+                }
+                return matchSearch && matchStatus && matchPayment && matchMonth;
+            });
+            renderCustomers(filtered);
+            document.getElementById('visibleCount').textContent = filtered.length;
+            document.getElementById('totalCount').textContent = customers.length;
+            
+            const totalDues = filtered.reduce((sum, c) => sum + (c.pendingDues || 0), 0);
+            document.getElementById('totalDues').textContent = 'PKR ' + totalDues.toLocaleString();
+            document.getElementById('totalDuesDisplay').textContent = 'PKR ' + totalDues.toLocaleString();
+        }
+
+        // =============================================
+        // INLINE UPDATES WITH ACTIVITY LOG
+        // =============================================
+
+        function updateStatus(id, newStatus) {
+            let customers = getCustomers();
+            const index = customers.findIndex(c => c.id === id);
+            if (index === -1) return;
+            const oldStatus = customers[index].status;
+            const customerName = customers[index].name;
+            customers[index].status = newStatus;
+            saveCustomers(customers);
+            filterTable();
+            logActivity('Status Updated', `${customerName}: ${oldStatus} → ${newStatus}`);
+            showToast(`Status updated to: ${newStatus}`);
+        }
+
+        function updatePayment(id, newPayment) {
+            let customers = getCustomers();
+            const index = customers.findIndex(c => c.id === id);
+            if (index === -1) return;
+            const oldPayment = customers[index].payment;
+            const customerName = customers[index].name;
+            customers[index].payment = newPayment;
+            saveCustomers(customers);
+            filterTable();
+            logActivity('Payment Updated', `${customerName}: ${oldPayment} → ${newPayment}`);
+            showToast(`Payment updated to: ${newPayment}`);
+        }
+
+        // =============================================
+        // ADD CUSTOMER WITH ACTIVITY LOG
+        // =============================================
+
+        document.getElementById('addCustomerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('newName').value.trim();
+            const id = document.getElementById('newId').value.trim();
+            const monthly = parseFloat(document.getElementById('newMonthly').value);
+            const pendingDues = parseFloat(document.getElementById('newDues').value) || 0;
+            const phone = document.getElementById('newPhone').value.trim();
+            const joinDateRaw = document.getElementById('newJoinDate').value;
+            const status = document.getElementById('newStatus').value;
+            const payment = document.getElementById('newPayment').value;
+
+            if (!name || !id || !monthly) {
+                showToast('Please fill all required fields', 'error');
+                return;
+            }
+
+            let customers = getCustomers();
+            if (customers.some(c => c.id === id)) {
+                showToast('Customer ID already exists! Please use a unique ID.', 'error');
+                return;
+            }
+
+            const dateObj = new Date(joinDateRaw);
+            const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            const connectionDate = `${monthNames[dateObj.getMonth()]} ${String(dateObj.getDate()).padStart(2, '0')}`;
+
+            customers.push({ name, id, monthly, pendingDues, phone, connectionDate, status, payment });
+            saveCustomers(customers);
+
+            logActivity('Customer Added', `${name} (${id}) - Monthly: PKR ${monthly} - Status: ${status}`);
+            
+            closeModal('addModal');
+            filterTable();
+            showToast(`Customer "${name}" added successfully!`);
+        });
+
+        // =============================================
+        // EDIT CUSTOMER WITH ACTIVITY LOG
+        // =============================================
+
+        document.getElementById('editCustomerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const originalId = document.getElementById('editOriginalId').value;
+            const name = document.getElementById('editName').value.trim();
+            const id = document.getElementById('editId').value.trim();
+            const monthly = parseFloat(document.getElementById('editMonthly').value);
+            const pendingDues = parseFloat(document.getElementById('editDues').value) || 0;
+            const phone = document.getElementById('editPhone').value.trim();
+            const joinDateRaw = document.getElementById('editJoinDate').value;
+            const status = document.getElementById('editStatus').value;
+            const payment = document.getElementById('editPayment').value;
+
+            if (!name || !id || !monthly) {
+                showToast('Please fill all required fields', 'error');
+                return;
+            }
+
+            let customers = getCustomers();
+            const index = customers.findIndex(c => c.id === originalId);
+            if (index === -1) return;
+
+            if (id !== originalId && customers.some(c => c.id === id)) {
+                showToast('Customer ID already exists! Please use a unique ID.', 'error');
+                return;
+            }
+
+            const dateObj = new Date(joinDateRaw);
+            const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            const connectionDate = `${monthNames[dateObj.getMonth()]} ${String(dateObj.getDate()).padStart(2, '0')}`;
+
+            customers[index] = { name, id, monthly, pendingDues, phone, connectionDate, status, payment };
+            saveCustomers(customers);
+
+            logActivity('Customer Updated', `${name} (${id}) - Monthly: PKR ${monthly} - Status: ${status}`);
+            
+            closeModal('editModal');
+            filterTable();
+            showToast(`Customer "${name}" updated successfully!`);
+        });
+
+        // =============================================
+        // DELETE CUSTOMER WITH ACTIVITY LOG
+        // =============================================
+
+        function deleteCustomer(id) {
+            const customers = getCustomers();
+            const c = customers.find(c => c.id === id);
+            if (!c) return;
+            
+            if (confirm(`Are you sure you want to delete "${c.name}"?`)) {
+                let updated = customers.filter(c => c.id !== id);
+                saveCustomers(updated);
+                filterTable();
+                logActivity('Customer Deleted', `${c.name} (${c.id})`);
+                showToast(`Customer "${c.name}" deleted!`);
+            }
+        }
+
+        // =============================================
+        // AUTH
+        // =============================================
+
+        function checkAuth() {
+            if (localStorage.getItem('loggedIn') !== 'true') {
+                window.location.href = 'index.html';
+            }
+        }
+
+        function handleLogout() {
+            localStorage.removeItem('loggedIn');
+            localStorage.removeItem('currentUser');
+            window.location.href = 'index.html';
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('overlay');
+            sidebar.classList.toggle('open');
+            overlay.classList.toggle('active');
+        }
+
+        // =============================================
+        // INIT
+        // =============================================
+
+        loadTheme();
+        checkAuth();
+        document.getElementById('userDisplay').textContent = localStorage.getItem('username') || 'admin';
+        
+        document.getElementById('monthFilter').value = 'all';
+        
+        const customers = getCustomers();
+        renderCustomers(customers);
+        document.getElementById('totalCount').textContent = customers.length;
+        document.getElementById('visibleCount').textContent = customers.length;
+        
+        const totalDues = customers.reduce((sum, c) => sum + (c.pendingDues || 0), 0);
+        document.getElementById('totalDues').textContent = 'PKR ' + totalDues.toLocaleString();
+        document.getElementById('totalDuesDisplay').textContent = 'PKR ' + totalDues.toLocaleString();
+
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', function(e) {
+                if (e.target === this) closeModal(this.id);
+            });
+        });
+
+        window.addEventListener('storage', function(e) {
+            if (e.key === 'customersData') {
+                const updated = getCustomers();
+                renderCustomers(updated);
+                document.getElementById('totalCount').textContent = updated.length;
+                const totalDues2 = updated.reduce((sum, c) => sum + (c.pendingDues || 0), 0);
+                document.getElementById('totalDues').textContent = 'PKR ' + totalDues2.toLocaleString();
+                document.getElementById('totalDuesDisplay').textContent = 'PKR ' + totalDues2.toLocaleString();
+            }
+        });
+    </script>
+</body>
+</html>

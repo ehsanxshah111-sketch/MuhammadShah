@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Customer Profile · ISP Muhammad Shah</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+        :root {
+            --bg-primary: #f0f4f9;
+            --bg-secondary: #ffffff;
+            --bg-sidebar: #0b2b4a;
+            --bg-sidebar-hover: rgba(255,255,255,0.08);
+            --bg-card: #ffffff;
+            --text-primary: #1a2a3a;
+            --text-secondary: #0b2b4a;
+            --text-muted: #6b7f99;
+            --text-white: #ffffff;
+            --border-color: #e9eef4;
+            --border-input: #e2eaf2;
+            --shadow: 0 2px 8px rgba(0,0,0,0.04);
+            --shadow-hover: 0 8px 25px rgba(0,0,0,0.08);
+            --input-bg: #f8faff;
+            --transition: 0.3s ease;
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0d1117;
+            --bg-secondary: #161b22;
+            --bg-sidebar: #0d1117;
+            --bg-sidebar-hover: rgba(255,255,255,0.05);
+            --bg-card: #161b22;
+            --text-primary: #e6edf3;
+            --text-secondary: #f0f6fc;
+            --text-muted: #8b949e;
+            --text-white: #e6edf3;
+            --border-color: #30363d;
+            --border-input: #30363d;
+            --shadow: 0 2px 8px rgba(0,0,0,0.3);
+            --shadow-hover: 0 8px 25px rgba(0,0,0,0.4);
+            --input-bg: #0d1117;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { background: var(--bg-primary); color: var(--text-primary); transition: background var(--transition), color var(--transition); }
+        button { cursor: pointer; }
+        
+        .sidebar {
+            position: fixed; left: 0; top: 0; width: 250px; height: 100vh;
+            background: var(--bg-sidebar); color: var(--text-white); padding: 24px 0;
+            overflow-y: auto; z-index: 1000; transition: transform 0.3s, background var(--transition);
+        }
+        .sidebar-brand { padding: 0 24px 28px; font-size: 22px; font-weight: 700;
+            border-bottom: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; gap: 12px; }
+        .sidebar-brand i { color: #4a9eff; font-size: 28px; }
+        .sidebar-brand span { color: white; }
+        .sidebar-menu { padding: 20px 12px; }
+        .sidebar-menu .label { font-size: 11px; text-transform: uppercase; color: rgba(255,255,255,0.35);
+            padding: 0 12px 8px; letter-spacing: 1px; }
+        .sidebar-menu a { display: flex; align-items: center; gap: 14px; padding: 12px 16px;
+            border-radius: 12px; color: rgba(255,255,255,0.7); font-weight: 500;
+            transition: 0.2s; margin-bottom: 2px; text-decoration: none; }
+        .sidebar-menu a:hover { background: var(--bg-sidebar-hover); color: white; }
+        .sidebar-menu a.active { background: #2a7de1; color: white; }
+        .sidebar-menu a i { width: 20px; }
+        .sidebar-footer { padding: 20px 24px; border-top: 1px solid rgba(255,255,255,0.08); }
+        .sidebar-footer button { width: 100%; padding: 10px; background: rgba(255,255,255,0.08);
+            border: none; border-radius: 10px; color: rgba(255,255,255,0.7);
+            font-weight: 500; transition: 0.2s; cursor: pointer; }
+        .sidebar-footer button:hover { background: rgba(255,255,255,0.15); color: white; }
+        
+        .main-content { margin-left: 250px; padding: 24px 32px; min-height: 100vh; }
+        .top-bar { display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+        .top-bar h1 { font-size: 26px; font-weight: 700; color: var(--text-secondary); }
+        .top-bar h1 span { color: var(--text-muted); font-weight: 400; font-size: 16px; }
+        
+        .user-badge { display: flex; align-items: center; gap: 10px; padding: 8px 18px;
+            background: var(--bg-card); border-radius: 40px; border: 1px solid var(--border-color); }
+        .user-badge i { color: #2a7de1; font-size: 18px; }
+        .user-badge span { color: var(--text-primary); }
+        
+        .logout-btn { background: none; border: none; color: var(--text-muted); font-size: 18px;
+            cursor: pointer; padding: 8px; transition: 0.2s; }
+        .logout-btn:hover { color: #dc3545; }
+
+        .theme-toggle {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 40px;
+            padding: 8px 14px;
+            color: var(--text-primary);
+            font-size: 16px;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .theme-toggle:hover { transform: scale(1.05); }
+
+        .profile-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        .profile-card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            padding: 24px 28px;
+        }
+        .profile-card .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .profile-card .card-title i {
+            color: #2a7de1;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .info-row:last-child { border-bottom: none; }
+        .info-row .label { color: var(--text-muted); font-size: 14px; }
+        .info-row .value { font-weight: 600; color: var(--text-secondary); }
+
+        .btn-send {
+            padding: 8px 20px;
+            background: #25D366;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+        .btn-send:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(37,211,102,0.3); }
+        .btn-sms { background: #34B7F1; }
+        .btn-sms:hover { box-shadow: 0 6px 20px rgba(52,183,241,0.3); }
+        .btn-copy { background: #6f42c1; }
+        .btn-copy:hover { box-shadow: 0 6px 20px rgba(111,66,193,0.3); }
+
+        .status-badge {
+            display: inline-block;
+            padding: 3px 12px;
+            border-radius: 40px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .status-badge.active { background: #d4edda; color: #155724; }
+        .status-badge.paid { background: #d4edda; color: #155724; }
+        .status-badge.unpaid { background: #f8d7da; color: #721c24; }
+        .status-badge.advanced { background: #cce5ff; color: #004085; }
+        .status-badge.cut-off { background: #f8d7da; color: #721c24; }
+        .status-badge.disable { background: #e2e3e5; color: #383d41; }
+        .status-badge.free { background: #e2e3e5; color: #383d41; }
+
+        .table-responsive { overflow-x: auto; max-height: 300px; overflow-y: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th { text-align: left; padding: 8px 10px 8px 0; color: var(--text-muted);
+            font-weight: 600; border-bottom: 2px solid var(--border-color); position: sticky; top: 0; background: var(--bg-card); z-index: 10; }
+        td { padding: 7px 10px 7px 0; border-bottom: 1px solid var(--border-color); color: var(--text-primary); }
+
+        .mobile-toggle { display: none; background: none; border: none; font-size: 24px;
+            color: var(--text-secondary); cursor: pointer; }
+        .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 999; }
+        .overlay.active { display: block; }
+
+        #toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #28a745;
+            color: white;
+            padding: 14px 28px;
+            border-radius: 12px;
+            font-weight: 500;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+            z-index: 9999;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            max-width: 400px;
+        }
+        #toast.show { transform: translateY(0); opacity: 1; }
+        #toast i { font-size: 18px; }
+
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); }
+            .main-content { margin-left: 0; padding: 16px; }
+            .mobile-toggle { display: block; }
+            .profile-grid { grid-template-columns: 1fr; }
+            .top-bar { flex-direction: column; align-items: stretch; }
+            .top-bar > div:last-child { display: flex; flex-wrap: wrap; gap: 8px; }
+        }
+    </style>
+</head>
+<body>
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand"><i class="fas fa-wifi"></i><span>ISP Muhammad Shah</span></div>
+        <nav class="sidebar-menu">
+            <div class="label">Main</div>
+            <a href="dashboard.html"><i class="fas fa-chart-pie"></i> Dashboard</a>
+            <a href="customers.html" class="active"><i class="fas fa-users"></i> Customers</a>
+            <a href="payments.html"><i class="fas fa-credit-card"></i> Payments</a>
+            <a href="reports.html"><i class="fas fa-file-alt"></i> Reports</a>
+            <div class="label" style="margin-top:20px;">Management</div>
+            <a href="expenses.html"><i class="fas fa-money-bill-wave"></i> Expenses</a>
+            <div class="label">Administration</div>
+            <a href="users.html"><i class="fas fa-users-cog"></i> Users</a>
+            <a href="activity.html"><i class="fas fa-history"></i> Activity Log</a>
+            <div class="label">Settings</div>
+            <a href="settings.html"><i class="fas fa-cog"></i> Settings</a>
+        </nav>
+        <div class="sidebar-footer">
+            <button onclick="handleLogout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+        </div>
+    </aside>
+
+    <div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+    <div id="toast"><i class="fas fa-check-circle"></i> <span id="toastMessage">Success!</span></div>
+
+    <main class="main-content">
+        <div class="top-bar">
+            <div>
+                <button class="mobile-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+                <h1>Customer Profile <span id="customerNameDisplay">· Loading...</span></h1>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                <button class="theme-toggle" onclick="toggleTheme()">
+                    <i class="fas fa-moon" id="themeIcon"></i>
+                    <span id="themeText">Dark Mode</span>
+                </button>
+                <div class="user-badge"><i class="fas fa-user-circle"></i><span id="userDisplay">admin</span></div>
+                <button class="logout-btn" onclick="handleLogout()"><i class="fas fa-sign-out-alt"></i></button>
+            </div>
+        </div>
+
+        <div id="profileContent">
+            <!-- Profile content loaded by JS -->
+        </div>
+    </main>
+
+    <script>
+        // =============================================
+        // THEME
+        // =============================================
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeUI(newTheme);
+        }
+
+        function updateThemeUI(theme) {
+            const icon = document.getElementById('themeIcon');
+            const text = document.getElementById('themeText');
+            if (theme === 'dark') {
+                icon.className = 'fas fa-sun';
+                text.textContent = 'Light Mode';
+            } else {
+                icon.className = 'fas fa-moon';
+                text.textContent = 'Dark Mode';
+            }
+        }
+
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            updateThemeUI(savedTheme);
+        }
+
+        // =============================================
+        // TOAST
+        // =============================================
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const msg = document.getElementById('toastMessage');
+            msg.textContent = message;
+            toast.className = 'show';
+            if (type === 'error') { toast.style.background = '#dc3545'; }
+            else if (type === 'warning') { toast.style.background = '#fd7e14'; }
+            else { toast.style.background = '#28a745'; }
+            clearTimeout(toast._timeout);
+            toast._timeout = setTimeout(() => { toast.className = ''; }, 3500);
+        }
+
+        // =============================================
+        // DATA FUNCTIONS
+        // =============================================
+
+        function getCustomers() {
+            try {
+                const data = localStorage.getItem('customersData');
+                if (data) {
+                    const parsed = JSON.parse(data);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        return parsed;
+                    }
+                }
+            } catch(e) {
+                console.log('Error loading customers:', e);
+            }
+            return [];
+        }
+
+        function getCustomerProfile(customerId) {
+            const customers = getCustomers();
+            return customers.find(c => c.id === customerId);
+        }
+
+        function getCustomerPaymentHistory(customerId) {
+            const customer = getCustomerProfile(customerId);
+            if (!customer) return [];
+            
+            const history = [];
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            const currentMonth = new Date().getMonth();
+            const currentYear = new Date().getFullYear();
+            
+            for (let i = 0; i < 6; i++) {
+                const monthIndex = (currentMonth - i + 12) % 12;
+                const monthName = months[monthIndex];
+                const year = currentYear - (i >= currentMonth + 1 ? 1 : 0);
+                const isPaid = customer.payment === 'Paid' || customer.payment === '1 YEAR ADVANCED';
+                
+                history.push({
+                    month: `${monthName} ${year}`,
+                    amount: customer.monthly,
+                    status: isPaid ? 'Paid' : 'Unpaid',
+                    date: `${monthName} 15, ${year}`
+                });
+            }
+            
+            return history.reverse();
+        }
+
+        // =============================================
+        // GET CUSTOMER ID FROM URL
+        // =============================================
+
+        function getCustomerId() {
+            const params = new URLSearchParams(window.location.search);
+            return params.get('id');
+        }
+
+        // =============================================
+        // REAL WHATSAPP & SMS FUNCTIONS
+        // =============================================
+
+        function openWhatsApp(phone, name, amount) {
+            if (!phone) {
+                showToast('No phone number available!', 'error');
+                return;
+            }
+            
+            // Clean phone number - remove spaces, dashes, plus signs
+            let cleanPhone = phone.replace(/[\s\-\(\)]/g, '');
+            // Remove leading 0 if present (for Pakistan numbers)
+            if (cleanPhone.startsWith('0')) {
+                cleanPhone = '92' + cleanPhone.substring(1);
+            }
+            // Add 92 if no country code
+            if (!cleanPhone.startsWith('92') && !cleanPhone.startsWith('+')) {
+                cleanPhone = '92' + cleanPhone;
+            }
+            // Remove any remaining non-digit characters
+            cleanPhone = cleanPhone.replace(/\D/g, '');
+            
+            const message = `Dear ${name},\n\nYour ISP bill of PKR ${amount} is due.\nPlease pay at your earliest convenience.\n\nThank you for choosing ISP Muhammad Shah.`;
+            const encodedMessage = encodeURIComponent(message);
+            
+            // WhatsApp URL - opens WhatsApp app on phone
+            const whatsappUrl = `https://wa.me/${cleanPhone}?text=${encodedMessage}`;
+            
+            // Open in new tab
+            window.open(whatsappUrl, '_blank');
+            
+            // Log the action
+            logActivity('WhatsApp Opened', `To: ${name} (${phone})`);
+            
+            showToast(`📱 Opening WhatsApp for ${name}...`, 'success');
+        }
+
+        function openSMS(phone, name, amount) {
+            if (!phone) {
+                showToast('No phone number available!', 'error');
+                return;
+            }
+            
+            // Clean phone number
+            let cleanPhone = phone.replace(/[\s\-\(\)]/g, '');
+            if (cleanPhone.startsWith('0')) {
+                cleanPhone = cleanPhone.substring(1);
+            }
+            cleanPhone = cleanPhone.replace(/\D/g, '');
+            
+            const message = `Dear ${name}, your ISP bill of PKR ${amount} is due. Pay now. Thank you.`;
+            const encodedMessage = encodeURIComponent(message);
+            
+            // SMS URL - opens SMS app on phone
+            const smsUrl = `sms:${cleanPhone}?body=${encodedMessage}`;
+            
+            // Open SMS app
+            window.location.href = smsUrl;
+            
+            // Log the action
+            logActivity('SMS Opened', `To: ${name} (${phone})`);
+            
+            showToast(`📱 Opening SMS for ${name}...`, 'success');
+        }
+
+        function copyPhoneNumber(phone) {
+            if (!phone) {
+                showToast('No phone number available!', 'error');
+                return;
+            }
+            
+            navigator.clipboard.writeText(phone).then(() => {
+                showToast(`✅ Phone number copied: ${phone}`, 'success');
+            }).catch(() => {
+                // Fallback method
+                const textArea = document.createElement('textarea');
+                textArea.value = phone;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                showToast(`✅ Phone number copied: ${phone}`, 'success');
+            });
+        }
+
+        // =============================================
+        // ACTIVITY LOG
+        // =============================================
+
+        function logActivity(action, details) {
+            try {
+                const logs = JSON.parse(localStorage.getItem('activityLog') || '[]');
+                logs.unshift({
+                    id: Date.now(),
+                    timestamp: new Date().toISOString(),
+                    user: localStorage.getItem('username') || 'admin',
+                    action: action,
+                    details: details
+                });
+                if (logs.length > 500) logs.length = 500;
+                localStorage.setItem('activityLog', JSON.stringify(logs));
+            } catch(e) {}
+        }
+
+        // =============================================
+        // RENDER PROFILE
+        // =============================================
+
+        function renderProfile() {
+            const customerId = getCustomerId();
+            const contentDiv = document.getElementById('profileContent');
+            const nameDisplay = document.getElementById('customerNameDisplay');
+            
+            if (!customerId) {
+                nameDisplay.textContent = '· No Customer Selected';
+                contentDiv.innerHTML = `
+                    <div style="text-align:center;padding:60px;color:var(--text-muted);">
+                        <i class="fas fa-user-slash" style="font-size:48px;display:block;margin-bottom:16px;"></i>
+                        <h3>No customer selected</h3>
+                        <p>Please go to Customers page and select a customer</p>
+                        <a href="customers.html" style="color:#2a7de1;text-decoration:none;display:inline-block;margin-top:12px;">
+                            <i class="fas fa-arrow-left"></i> Back to Customers
+                        </a>
+                    </div>
+                `;
+                return;
+            }
+
+            const customer = getCustomerProfile(customerId);
+            
+            if (!customer) {
+                nameDisplay.textContent = '· Customer Not Found';
+                contentDiv.innerHTML = `
+                    <div style="text-align:center;padding:60px;color:var(--text-muted);">
+                        <i class="fas fa-user-slash" style="font-size:48px;display:block;margin-bottom:16px;"></i>
+                        <h3>Customer not found</h3>
+                        <p>Customer ID: ${customerId}</p>
+                        <a href="customers.html" style="color:#2a7de1;text-decoration:none;display:inline-block;margin-top:12px;">
+                            <i class="fas fa-arrow-left"></i> Back to Customers
+                        </a>
+                    </div>
+                `;
+                return;
+            }
+
+            nameDisplay.textContent = `· ${customer.name}`;
+
+            const history = getCustomerPaymentHistory(customerId);
+            const statusClass = customer.status === 'Active' ? 'active' : 
+                              customer.status === 'Cut Off' ? 'cut-off' : 'disable';
+            const paymentClass = customer.payment === 'Paid' || customer.payment === '1 YEAR ADVANCED' ? 'paid' : 
+                               customer.payment === 'FREE' ? 'free' : 'unpaid';
+
+            let html = `
+                <div class="profile-grid">
+                    <!-- Customer Info -->
+                    <div class="profile-card">
+                        <div class="card-title"><i class="fas fa-user"></i> Customer Information</div>
+                        <div class="info-row">
+                            <span class="label">Name</span>
+                            <span class="value">${customer.name}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="label">Customer ID</span>
+                            <span class="value">${customer.id}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="label">Monthly Fee</span>
+                            <span class="value">PKR ${customer.monthly.toLocaleString()}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="label">Pending Dues</span>
+                            <span class="value" style="color:${customer.pendingDues > 0 ? '#dc3545' : '#28a745'}">
+                                ${customer.pendingDues > 0 ? 'PKR ' + customer.pendingDues.toLocaleString() : '—'}
+                            </span>
+                        </div>
+                        <div class="info-row">
+                            <span class="label">Connection Date</span>
+                            <span class="value">${customer.connectionDate || 'N/A'}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="label">Phone Number</span>
+                            <span class="value">
+                                ${customer.phone || '—'}
+                                ${customer.phone ? `<button class="btn-send btn-copy" style="padding:4px 12px;font-size:12px;margin-left:8px;" onclick="copyPhoneNumber('${customer.phone}')"><i class="fas fa-copy"></i></button>` : ''}
+                            </span>
+                        </div>
+                        <div class="info-row">
+                            <span class="label">Status</span>
+                            <span class="value"><span class="status-badge ${statusClass}">${customer.status}</span></span>
+                        </div>
+                        <div class="info-row">
+                            <span class="label">Payment Status</span>
+                            <span class="value"><span class="status-badge ${paymentClass}">${customer.payment}</span></span>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="profile-card">
+                        <div class="card-title"><i class="fas fa-phone"></i> Communication</div>
+                        ${customer.phone ? `
+                            <div style="margin-bottom:16px;">
+                                <div style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">
+                                    <i class="fas fa-phone"></i> Phone: <strong>${customer.phone}</strong>
+                                </div>
+                                <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                                    <button class="btn-send" onclick="openWhatsApp('${customer.phone}', '${customer.name}', ${customer.monthly})">
+                                        <i class="fab fa-whatsapp"></i> WhatsApp
+                                    </button>
+                                    <button class="btn-send btn-sms" onclick="openSMS('${customer.phone}', '${customer.name}', ${customer.monthly})">
+                                        <i class="fas fa-sms"></i> SMS
+                                    </button>
+                                    <button class="btn-send btn-copy" onclick="copyPhoneNumber('${customer.phone}')">
+                                        <i class="fas fa-copy"></i> Copy Number
+                                    </button>
+                                </div>
+                                <div style="margin-top:10px;font-size:12px;color:var(--text-muted);">
+                                    <i class="fas fa-info-circle"></i> Clicking WhatsApp or SMS will open your phone's app
+                                </div>
+                            </div>
+                        ` : `
+                            <div style="padding:20px;background:var(--input-bg);border-radius:10px;text-align:center;color:var(--text-muted);">
+                                <i class="fas fa-phone-slash" style="font-size:24px;display:block;margin-bottom:8px;"></i>
+                                No phone number added for this customer
+                            </div>
+                        `}
+                        
+                        <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border-color);">
+                            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                                <button class="btn-send" style="background:#2a7de1;" onclick="window.location.href='customers.html'">
+                                    <i class="fas fa-arrow-left"></i> Back to Customers
+                                </button>
+                                <button class="btn-send" style="background:#6f42c1;" onclick="window.location.href='reports.html'">
+                                    <i class="fas fa-file-alt"></i> View Reports
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Payment History -->
+                    <div class="profile-card" style="grid-column: 1 / -1;">
+                        <div class="card-title"><i class="fas fa-history"></i> Payment History (Last 6 Months)</div>
+                        <div class="table-responsive">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Month</th>
+                                        <th>Amount</th>
+                                        <th>Status</th>
+                                        <th>Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${history.map(h => `
+                                        <tr>
+                                            <td>${h.month}</td>
+                                            <td>PKR ${h.amount.toLocaleString()}</td>
+                                            <td><span class="status-badge ${h.status === 'Paid' ? 'paid' : 'unpaid'}">${h.status}</span></td>
+                                            <td>${h.date}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            contentDiv.innerHTML = html;
+        }
+
+        // =============================================
+        // AUTH
+        // =============================================
+
+        function checkAuth() {
+            if (localStorage.getItem('loggedIn') !== 'true') {
+                window.location.href = 'index.html';
+            }
+        }
+
+        function handleLogout() {
+            localStorage.removeItem('loggedIn');
+            localStorage.removeItem('currentUser');
+            window.location.href = 'index.html';
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('overlay');
+            sidebar.classList.toggle('open');
+            overlay.classList.toggle('active');
+        }
+
+        // =============================================
+        // INIT
+        // =============================================
+
+        loadTheme();
+        checkAuth();
+        document.getElementById('userDisplay').textContent = localStorage.getItem('username') || 'admin';
+        renderProfile();
+
+        window.addEventListener('storage', function(e) {
+            if (e.key === 'customersData') {
+                renderProfile();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ISP Muhammad Shah</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+        :root {
+            --bg-primary: #f0f4f9;
+            --bg-secondary: #ffffff;
+            --bg-sidebar: #0b2b4a;
+            --bg-sidebar-hover: rgba(255,255,255,0.08);
+            --bg-card: #ffffff;
+            --bg-filter: #ffffff;
+            --bg-table-header: #ffffff;
+            --text-primary: #1a2a3a;
+            --text-secondary: #0b2b4a;
+            --text-muted: #6b7f99;
+            --text-white: #ffffff;
+            --border-color: #e9eef4;
+            --border-input: #e2eaf2;
+            --shadow: 0 2px 8px rgba(0,0,0,0.04);
+            --shadow-hover: 0 8px 25px rgba(0,0,0,0.08);
+            --input-bg: #f8faff;
+            --status-active-bg: #d4edda;
+            --status-active-text: #155724;
+            --status-cutoff-bg: #f8d7da;
+            --status-cutoff-text: #721c24;
+            --status-unpaid-bg: #f8d7da;
+            --status-unpaid-text: #721c24;
+            --status-paid-bg: #d4edda;
+            --status-paid-text: #155724;
+            --status-advanced-bg: #cce5ff;
+            --status-advanced-text: #004085;
+            --status-free-bg: #e2e3e5;
+            --status-free-text: #383d41;
+            --transition: 0.3s ease;
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0d1117;
+            --bg-secondary: #161b22;
+            --bg-sidebar: #0d1117;
+            --bg-sidebar-hover: rgba(255,255,255,0.05);
+            --bg-card: #161b22;
+            --bg-filter: #161b22;
+            --bg-table-header: #161b22;
+            --text-primary: #e6edf3;
+            --text-secondary: #f0f6fc;
+            --text-muted: #8b949e;
+            --text-white: #e6edf3;
+            --border-color: #30363d;
+            --border-input: #30363d;
+            --shadow: 0 2px 8px rgba(0,0,0,0.3);
+            --shadow-hover: 0 8px 25px rgba(0,0,0,0.4);
+            --input-bg: #0d1117;
+            --status-active-bg: #1a3a2a;
+            --status-active-text: #7ee8a0;
+            --status-cutoff-bg: #3a1a1a;
+            --status-cutoff-text: #f8a0a0;
+            --status-unpaid-bg: #3a1a1a;
+            --status-unpaid-text: #f8a0a0;
+            --status-paid-bg: #1a3a2a;
+            --status-paid-text: #7ee8a0;
+            --status-advanced-bg: #1a2a4a;
+            --status-advanced-text: #80b8ff;
+            --status-free-bg: #2d2d2d;
+            --status-free-text: #b0b0b0;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { background: var(--bg-primary); color: var(--text-primary); transition: background var(--transition), color var(--transition); }
+        button { cursor: pointer; }
+        
+        .sidebar {
+            position: fixed; left: 0; top: 0; width: 250px; height: 100vh;
+            background: var(--bg-sidebar); color: var(--text-white); padding: 24px 0;
+            overflow-y: auto; z-index: 1000; transition: transform 0.3s, background var(--transition);
+        }
+        .sidebar-brand { padding: 0 24px 28px; font-size: 22px; font-weight: 700;
+            border-bottom: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; gap: 12px; }
+        .sidebar-brand i { color: #4a9eff; font-size: 28px; }
+        .sidebar-brand span { color: white; }
+        .sidebar-menu { padding: 20px 12px; }
+        .sidebar-menu .label { font-size: 11px; text-transform: uppercase; color: rgba(255,255,255,0.35);
+            padding: 0 12px 8px; letter-spacing: 1px; }
+        .sidebar-menu a { display: flex; align-items: center; gap: 14px; padding: 12px 16px;
+            border-radius: 12px; color: rgba(255,255,255,0.7); font-weight: 500;
+            transition: 0.2s; margin-bottom: 2px; text-decoration: none; }
+        .sidebar-menu a:hover { background: var(--bg-sidebar-hover); color: white; }
+        .sidebar-menu a.active { background: #2a7de1; color: white; }
+        .sidebar-menu a i { width: 20px; }
+        .sidebar-footer { padding: 20px 24px; border-top: 1px solid rgba(255,255,255,0.08); }
+        .sidebar-footer button { width: 100%; padding: 10px; background: rgba(255,255,255,0.08);
+            border: none; border-radius: 10px; color: rgba(255,255,255,0.7);
+            font-weight: 500; transition: 0.2s; cursor: pointer; }
+        .sidebar-footer button:hover { background: rgba(255,255,255,0.15); color: white; }
+        
+        .main-content { margin-left: 250px; padding: 24px 32px; min-height: 100vh; }
+        .top-bar { display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+        .top-bar h1 { font-size: 26px; font-weight: 700; color: var(--text-secondary); }
+        .top-bar h1 span { color: var(--text-muted); font-weight: 400; font-size: 16px; }
+        
+        .user-badge { display: flex; align-items: center; gap: 10px; padding: 8px 18px;
+            background: var(--bg-card); border-radius: 40px; border: 1px solid var(--border-color); }
+        .user-badge i { color: #2a7de1; font-size: 18px; }
+        .user-badge span { color: var(--text-primary); }
+        
+        .logout-btn { background: none; border: none; color: var(--text-muted); font-size: 18px;
+            cursor: pointer; padding: 8px; transition: 0.2s; }
+        .logout-btn:hover { color: #dc3545; }
+
+        .theme-toggle {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 40px;
+            padding: 8px 14px;
+            color: var(--text-primary);
+            font-size: 16px;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .theme-toggle:hover { transform: scale(1.05); }
+
+        .filter-bar { display: flex; gap: 12px; flex-wrap: wrap; align-items: center;
+            background: var(--bg-filter); padding: 12px 20px; border-radius: 12px;
+            border: 1px solid var(--border-color); margin-bottom: 20px;
+            transition: background var(--transition), border var(--transition); }
+        .filter-bar label { font-weight: 500; color: var(--text-muted); font-size: 14px; }
+        .filter-bar select { padding: 6px 12px; border: 2px solid var(--border-input);
+            border-radius: 8px; font-size: 14px; background: var(--input-bg); color: var(--text-primary);
+            cursor: pointer; transition: background var(--transition), color var(--transition), border var(--transition); }
+        .filter-bar select:focus { border-color: #2a7de1; outline: none; }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px; margin-bottom: 24px; }
+        .stat-card { background: var(--bg-card); padding: 18px 20px; border-radius: 16px;
+            border: 1px solid var(--border-color); transition: all 0.2s; }
+        .stat-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }
+        .stat-card .label { font-size: 12px; font-weight: 500; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.3px; }
+        .stat-card .value { font-size: 28px; font-weight: 700; color: var(--text-secondary); margin-top: 4px; }
+        .stat-card .sub { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+        .value.green { color: #28a745; }
+        [data-theme="dark"] .value.green { color: #7ee8a0; }
+        .value.blue { color: #2a7de1; }
+        [data-theme="dark"] .value.blue { color: #58a6ff; }
+        .value.red { color: #dc3545; }
+        [data-theme="dark"] .value.red { color: #f8a0a0; }
+        .value.orange { color: #fd7e14; }
+        [data-theme="dark"] .value.orange { color: #f0a050; }
+        .value.purple { color: #6f42c1; }
+        [data-theme="dark"] .value.purple { color: #a880d0; }
+
+        .charts-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
+        .chart-box { background: var(--bg-card); border-radius: 16px; border: 1px solid var(--border-color); padding: 24px;
+            transition: background var(--transition), border var(--transition); }
+        .chart-box h3 { margin-bottom: 16px; font-size: 16px; color: var(--text-secondary); display: flex; justify-content: space-between; align-items: center; }
+        .chart-box h3 span { font-size: 13px; color: var(--text-muted); font-weight: 400; }
+        .chart-display { display: flex; align-items: flex-end; justify-content: center; gap: 8px; height: 160px; padding-top: 10px; }
+        .bar-container { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1; }
+        .bar { width: 100%; max-width: 40px; border-radius: 6px 6px 0 0; transition: height 0.5s ease; min-height: 4px; }
+        .bar-label { font-size: 10px; color: var(--text-muted); text-align: center; font-weight: 500; }
+        .bar-value { font-size: 10px; font-weight: 600; color: var(--text-secondary); }
+        .chart-item { text-align: center; flex: 1; }
+        .chart-item .number { font-size: 32px; font-weight: 700; color: var(--text-secondary); }
+        .chart-item .label { font-size: 13px; color: var(--text-muted); }
+        .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 6px; }
+
+        .table-container { background: var(--bg-card); border-radius: 16px; border: 1px solid var(--border-color); padding: 20px 24px; margin-bottom: 24px;
+            transition: background var(--transition), border var(--transition); }
+        .table-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px; }
+        .table-header h3 { font-size: 18px; color: var(--text-secondary); }
+        .table-header a { color: #2a7de1; font-weight: 500; text-decoration: none; }
+        .table-responsive { overflow-x: auto; max-height: 350px; overflow-y: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th { text-align: left; padding: 10px 10px 10px 0; color: var(--text-muted);
+            font-weight: 600; border-bottom: 2px solid var(--border-color); position: sticky; top: 0; background: var(--bg-table-header); z-index: 10;
+            transition: background var(--transition), color var(--transition), border var(--transition); }
+        td { padding: 9px 10px 9px 0; border-bottom: 1px solid var(--border-color); color: var(--text-primary);
+            transition: border var(--transition), color var(--transition); }
+        
+        .status-badge { display: inline-block; padding: 3px 12px; border-radius: 40px; font-size: 11px; font-weight: 600; }
+        .status-badge.active { background: var(--status-active-bg); color: var(--status-active-text); }
+        .status-badge.cut-off { background: var(--status-cutoff-bg); color: var(--status-cutoff-text); }
+        .status-badge.unpaid { background: var(--status-unpaid-bg); color: var(--status-unpaid-text); }
+        .status-badge.paid { background: var(--status-paid-bg); color: var(--status-paid-text); }
+        .status-badge.advanced { background: var(--status-advanced-bg); color: var(--status-advanced-text); }
+        .status-badge.free { background: var(--status-free-bg); color: var(--status-free-text); }
+
+        .mobile-toggle { display: none; background: none; border: none; font-size: 24px;
+            color: var(--text-secondary); cursor: pointer; }
+        .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 999; }
+        .overlay.active { display: block; }
+
+        #syncToast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #28a745;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-weight: 500;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            z-index: 9999;
+            transform: translateX(120%);
+            transition: transform 0.4s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        #syncToast.show { transform: translateX(0); }
+        #syncToast i { font-size: 18px; }
+
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); }
+            .main-content { margin-left: 0; padding: 16px; }
+            .mobile-toggle { display: block; }
+            .charts-row { grid-template-columns: 1fr; }
+            .stats-grid { grid-template-columns: 1fr 1fr; }
+            .filter-bar { flex-direction: column; align-items: stretch; }
+            .filter-bar select { width: 100%; }
+            .top-bar { flex-direction: column; align-items: stretch; }
+            .top-bar > div:last-child { display: flex; flex-wrap: wrap; gap: 8px; }
+        }
+    </style>
+</head>
+<body>
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand"><i class="fas fa-wifi"></i><span>ISP Muhammad Shah</span></div>
+        <nav class="sidebar-menu">
+            <div class="label">Main</div>
+            <a href="dashboard.html" class="active"><i class="fas fa-chart-pie"></i> Dashboard</a>
+            <a href="customers.html"><i class="fas fa-users"></i> Customers</a>
+            <a href="payments.html"><i class="fas fa-credit-card"></i> Payments</a>
+            <a href="reports.html"><i class="fas fa-file-alt"></i> Reports</a>
+            <div class="label" style="margin-top:20px;">Management</div>
+            <a href="expenses.html"><i class="fas fa-money-bill-wave"></i> Expenses</a>
+            <div class="label">Administration</div>
+            <a href="users.html"><i class="fas fa-users-cog"></i> Users</a>
+            <a href="activity.html"><i class="fas fa-history"></i> Activity Log</a>
+            <div class="label">Settings</div>
+            <a href="settings.html"><i class="fas fa-cog"></i> Settings</a>
+        </nav>
+        <div class="sidebar-footer">
+            <button onclick="handleLogout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+        </div>
+    </aside>
+
+    <div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+
+    <div id="syncToast"><i class="fas fa-sync-alt fa-spin"></i> <span id="syncMessage">Data updated!</span></div>
+
+    <main class="main-content">
+        <div class="top-bar">
+            <div>
+                <button class="mobile-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+                <h1>Dashboard <span>· Real-time Overview</span></h1>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                <button class="theme-toggle" onclick="toggleTheme()">
+                    <i class="fas fa-moon" id="themeIcon"></i>
+                    <span id="themeText">Dark Mode</span>
+                </button>
+                <button class="theme-toggle" onclick="refreshDashboard()" style="background:#2a7de1;color:white;border-color:#2a7de1;">
+                    <i class="fas fa-sync"></i> Refresh
+                </button>
+                <div class="user-badge"><i class="fas fa-user-circle"></i><span id="userDisplay">admin</span></div>
+                <button class="logout-btn" onclick="handleLogout()"><i class="fas fa-sign-out-alt"></i></button>
+            </div>
+        </div>
+
+        <div class="filter-bar">
+            <label><i class="fas fa-calendar-alt"></i> View:</label>
+            <select id="monthFilter" onchange="renderDashboard()">
+                <option value="all" selected>All Time</option>
+                <option value="Jan">January</option>
+                <option value="Feb">February</option>
+                <option value="Mar">March</option>
+                <option value="Apr">April</option>
+                <option value="May">May</option>
+                <option value="Jun">June</option>
+                <option value="Jul">July</option>
+                <option value="Aug">August</option>
+                <option value="Sep">September</option>
+                <option value="Oct">October</option>
+                <option value="Nov">November</option>
+                <option value="Dec">December</option>
+            </select>
+            <span style="color:var(--text-muted);font-size:13px;margin-left:8px;">
+                <i class="fas fa-info-circle"></i> Showing: <span id="filterDisplay">All customers</span>
+                <span id="liveIndicator" style="color:#28a745;margin-left:10px;">● Live</span>
+            </span>
+        </div>
+
+        <div class="stats-grid" id="statsGrid"></div>
+
+        <div class="charts-row">
+            <div class="chart-box">
+                <h3>Monthly Revenue <span id="revenueMonthLabel">All Time</span></h3>
+                <div class="chart-display" id="revenueChart"></div>
+            </div>
+            <div class="chart-box">
+                <h3>Monthly New Customers <span id="customersMonthLabel">All Time</span></h3>
+                <div class="chart-display" id="customersChart"></div>
+            </div>
+        </div>
+
+        <div class="charts-row">
+            <div class="chart-box">
+                <h3>Payment Status <span>All Customers</span></h3>
+                <div class="chart-display" id="paymentChart"></div>
+            </div>
+            <div class="chart-box">
+                <h3>Customer Status <span>All Customers</span></h3>
+                <div class="chart-display" id="statusChart"></div>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <div class="table-header">
+                <h3><i class="fas fa-user-plus"></i> Recent Customers</h3>
+                <a href="customers.html">View All →</a>
+            </div>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Customer ID</th>
+                            <th>Monthly Fee</th>
+                            <th>Status</th>
+                            <th>Payment</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recentCustomers"></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // =============================================
+        // THEME
+        // =============================================
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeUI(newTheme);
+        }
+
+        function updateThemeUI(theme) {
+            const icon = document.getElementById('themeIcon');
+            const text = document.getElementById('themeText');
+            if (theme === 'dark') {
+                icon.className = 'fas fa-sun';
+                text.textContent = 'Light Mode';
+            } else {
+                icon.className = 'fas fa-moon';
+                text.textContent = 'Dark Mode';
+            }
+        }
+
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            updateThemeUI(savedTheme);
+        }
+
+        // =============================================
+        // SYNC TOAST
+        // =============================================
+
+        let syncTimeout = null;
+
+        function showSyncToast(message) {
+            const toast = document.getElementById('syncToast');
+            const msg = document.getElementById('syncMessage');
+            msg.textContent = message || 'Data updated!';
+            toast.classList.add('show');
+            clearTimeout(syncTimeout);
+            syncTimeout = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2500);
+        }
+
+        // =============================================
+        // SHARED DATA FUNCTIONS
+        // =============================================
+
+        function getCustomers() {
+            try {
+                const data = localStorage.getItem('customersData');
+                if (data) {
+                    const parsed = JSON.parse(data);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        return parsed;
+                    }
+                }
+            } catch(e) {}
+            return [];
+        }
+
+        function getBadge(status) {
+            const map = {
+                'Active': 'active',
+                'Cut Off': 'cut-off',
+                'Disable': 'disable',
+                'Unpaid': 'unpaid',
+                'Paid': 'paid',
+                '1 YEAR ADVANCED': 'advanced',
+                'FREE': 'free'
+            };
+            const cls = map[status] || 'active';
+            return `<span class="status-badge ${cls}">${status}</span>`;
+        }
+
+        function getMonthName(monthNum) {
+            const names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            return names[monthNum];
+        }
+
+        function getFilteredCustomers(month) {
+            const allCustomers = getCustomers();
+            if (month === 'all') {
+                return allCustomers;
+            }
+            return allCustomers.filter(c => {
+                if (!c.connectionDate) return false;
+                const cMonth = c.connectionDate.split(' ')[0];
+                return cMonth === month;
+            });
+        }
+
+        function getMonthlyData() {
+            const allCustomers = getCustomers();
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            return months.map(m => {
+                const customers = allCustomers.filter(c => {
+                    if (!c.connectionDate) return false;
+                    return c.connectionDate.split(' ')[0] === m;
+                });
+                const revenue = customers.reduce((sum, c) => sum + c.monthly, 0);
+                return { month: m, count: customers.length, revenue: revenue };
+            });
+        }
+
+        // =============================================
+        // EXPENSE FUNCTIONS
+        // =============================================
+
+        function getExpenses() {
+            try {
+                const data = localStorage.getItem('expensesData');
+                if (data) {
+                    const parsed = JSON.parse(data);
+                    if (Array.isArray(parsed)) { return parsed; }
+                }
+            } catch(e) {}
+            return [];
+        }
+
+        function updateExpenseStats() {
+            const expenses = getExpenses();
+            const customers = getCustomers();
+
+            const totalExpenses = expenses.reduce((sum, e) => sum + e.amount, 0);
+            const now = new Date();
+            const monthlyExpenses = expenses.filter(e => {
+                const d = new Date(e.date);
+                return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
+            }).reduce((sum, e) => sum + e.amount, 0);
+
+            const totalRevenue = customers.reduce((sum, c) => sum + c.monthly, 0);
+            const netProfit = totalRevenue - totalExpenses;
+
+            const totalEl = document.getElementById('totalExpenses');
+            const monthlyEl = document.getElementById('monthlyExpenses');
+            const profitEl = document.getElementById('netProfit');
+
+            if (totalEl) totalEl.textContent = 'PKR ' + totalExpenses.toLocaleString();
+            if (monthlyEl) monthlyEl.textContent = 'PKR ' + monthlyExpenses.toLocaleString();
+            if (profitEl) {
+                profitEl.textContent = 'PKR ' + netProfit.toLocaleString();
+                profitEl.style.color = netProfit >= 0 ? '#28a745' : '#dc3545';
+            }
+        }
+
+        // =============================================
+        // REFRESH DASHBOARD
+        // =============================================
+
+        function refreshDashboard() {
+            renderDashboard();
+            updateExpenseStats();
+            showSyncToast('Dashboard refreshed!');
+        }
+
+        // =============================================
+        // RENDER DASHBOARD
+        // =============================================
+
+        function renderDashboard() {
+            const month = document.getElementById('monthFilter').value;
+            const monthName = month === 'all' ? 'All Time' : month;
+            const filtered = getFilteredCustomers(month);
+            const allCustomers = getCustomers();
+
+            document.getElementById('filterDisplay').textContent = 
+                month === 'all' ? `All ${allCustomers.length} customers` : 
+                `${filtered.length} customers in ${month}`;
+
+            const total = filtered.length;
+            const active = filtered.filter(c => c.status === 'Active').length;
+            const cutOff = filtered.filter(c => c.status === 'Cut Off').length;
+            const paid = filtered.filter(c => c.payment === 'Paid' || c.payment === '1 YEAR ADVANCED').length;
+            const unpaid = filtered.filter(c => c.payment === 'Unpaid').length;
+            const totalRevenue = filtered.reduce((sum, c) => sum + c.monthly, 0);
+            const totalDues = filtered.reduce((sum, c) => sum + (c.pendingDues || 0), 0);
+            const collected = filtered.filter(c => c.payment === 'Paid' || c.payment === '1 YEAR ADVANCED')
+                                      .reduce((sum, c) => sum + c.monthly, 0);
+            const pendingCollection = filtered.filter(c => c.payment === 'Unpaid')
+                                              .reduce((sum, c) => sum + c.monthly, 0);
+
+            document.getElementById('statsGrid').innerHTML = `
+                <div class="stat-card"><div class="label">Total Customers</div><div class="value">${total}</div><div class="sub">${monthName}</div></div>
+                <div class="stat-card"><div class="label">Active</div><div class="value green">${active}</div><div class="sub">${total > 0 ? Math.round(active/total*100) : 0}%</div></div>
+                <div class="stat-card"><div class="label">Cut Off</div><div class="value red">${cutOff}</div><div class="sub">${total > 0 ? Math.round(cutOff/total*100) : 0}%</div></div>
+                <div class="stat-card"><div class="label">Expected Recovery</div><div class="value blue">PKR ${totalRevenue.toLocaleString()}</div><div class="sub">Total monthly fees</div></div>
+                <div class="stat-card"><div class="label">Collected</div><div class="value green">PKR ${collected.toLocaleString()}</div><div class="sub">${paid} paid customers</div></div>
+                <div class="stat-card"><div class="label">Dues</div><div class="value red">PKR ${totalDues.toLocaleString()}</div><div class="sub">Overdue amounts</div></div>
+                <div class="stat-card"><div class="label">Pending Collection</div><div class="value orange">PKR ${pendingCollection.toLocaleString()}</div><div class="sub">From ${unpaid} unpaid customers</div></div>
+                <div class="stat-card"><div class="label">New Customers</div><div class="value purple">${filtered.length}</div><div class="sub">In ${monthName}</div></div>
+                <div class="stat-card"><div class="label">Total Expenses</div><div class="value red" id="totalExpenses">PKR 0</div><div class="sub">This month: <span id="monthlyExpenses">PKR 0</span></div></div>
+                <div class="stat-card"><div class="label">Net Profit</div><div class="value green" id="netProfit">PKR 0</div><div class="sub">Revenue - Expenses</div></div>
+            `;
+
+            const monthlyData = getMonthlyData();
+            const maxRevenue = Math.max(...monthlyData.map(d => d.revenue), 1);
+            document.getElementById('revenueChart').innerHTML = monthlyData.map(d => {
+                const isCurrent = d.month === month || month === 'all';
+                return `<div class="bar-container"><div class="bar-value">${d.revenue > 0 ? (d.revenue/1000).toFixed(1) + 'k' : ''}</div><div class="bar" style="height: ${(d.revenue/maxRevenue * 140) + 4}px; background: ${isCurrent ? '#2a7de1' : '#8ab4e8'};"></div><div class="bar-label">${d.month}</div></div>`;
+            }).join('');
+
+            const maxCount = Math.max(...monthlyData.map(d => d.count), 1);
+            document.getElementById('customersChart').innerHTML = monthlyData.map(d => {
+                const isCurrent = d.month === month || month === 'all';
+                return `<div class="bar-container"><div class="bar-value">${d.count > 0 ? d.count : ''}</div><div class="bar" style="height: ${(d.count/maxCount * 140) + 4}px; background: ${isCurrent ? '#28a745' : '#8bc9a8'};"></div><div class="bar-label">${d.month}</div></div>`;
+            }).join('');
+
+            const totalPay = paid + unpaid || 1;
+            document.getElementById('paymentChart').innerHTML = `
+                <div class="chart-item"><div class="number" style="color:#28a745;">${paid}</div><div class="label"><span class="dot" style="background:#28a745;"></span> Paid (${Math.round(paid/totalPay*100)}%)</div></div>
+                <div class="chart-item"><div class="number" style="color:#dc3545;">${unpaid}</div><div class="label"><span class="dot" style="background:#dc3545;"></span> Unpaid (${Math.round(unpaid/totalPay*100)}%)</div></div>
+            `;
+
+            const totalStatus = active + cutOff || 1;
+            document.getElementById('statusChart').innerHTML = `
+                <div class="chart-item"><div class="number" style="color:#28a745;">${active}</div><div class="label"><span class="dot" style="background:#28a745;"></span> Active (${Math.round(active/totalStatus*100)}%)</div></div>
+                <div class="chart-item"><div class="number" style="color:#dc3545;">${cutOff}</div><div class="label"><span class="dot" style="background:#dc3545;"></span> Cut Off (${Math.round(cutOff/totalStatus*100)}%)</div></div>
+            `;
+
+            const recent = filtered.slice(0, 10);
+            const tbody = document.getElementById('recentCustomers');
+            if (recent.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--text-muted);">No customers found</td></tr>`;
+            } else {
+                tbody.innerHTML = recent.map(c => `
+                    <tr><td><strong>${c.name}</strong></td><td>${c.id}</td><td>PKR ${c.monthly.toLocaleString()}</td><td>${getBadge(c.status)}</td><td>${getBadge(c.payment)}</td></tr>
+                `).join('');
+            }
+
+            document.getElementById('revenueMonthLabel').textContent = monthName;
+            document.getElementById('customersMonthLabel').textContent = monthName;
+            updateExpenseStats();
+        }
+
+        // =============================================
+        // AUTH
+        // =============================================
+
+        function checkAuth() {
+            if (localStorage.getItem('loggedIn') !== 'true') {
+                window.location.href = 'index.html';
+            }
+        }
+
+        function handleLogout() {
+            localStorage.removeItem('loggedIn');
+            localStorage.removeItem('currentUser');
+            window.location.href = 'index.html';
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('overlay');
+            sidebar.classList.toggle('open');
+            overlay.classList.toggle('active');
+        }
+
+        // =============================================
+        // INIT
+        // =============================================
+
+        loadTheme();
+        checkAuth();
+        document.getElementById('userDisplay').textContent = localStorage.getItem('username') || 'admin';
+        
+        document.getElementById('monthFilter').value = 'all';
+        renderDashboard();
+
+        let lastDataHash = '';
+
+        function getDataHash() {
+            const data = localStorage.getItem('customersData') + localStorage.getItem('expensesData');
+            return data || '';
+        }
+
+        setInterval(function() {
+            const currentHash = getDataHash();
+            if (currentHash !== lastDataHash) {
+                lastDataHash = currentHash;
+                renderDashboard();
+                showSyncToast('Data synced!');
+            }
+        }, 1000);
+
+        window.addEventListener('storage', function(e) {
+            if (e.key === 'customersData' || e.key === 'expensesData') {
+                lastDataHash = e.newValue || '';
+                renderDashboard();
+                showSyncToast('Data synced from another tab!');
+            }
+        });
+
+        lastDataHash = getDataHash();
+    </script>
+</body>
+</html>

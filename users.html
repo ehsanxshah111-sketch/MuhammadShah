@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Users · ISP Muhammad Shah</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <style>
+        :root {
+            --bg-primary: #f0f4f9;
+            --bg-secondary: #ffffff;
+            --bg-sidebar: #0b2b4a;
+            --bg-sidebar-hover: rgba(255,255,255,0.08);
+            --bg-card: #ffffff;
+            --bg-modal: #ffffff;
+            --text-primary: #1a2a3a;
+            --text-secondary: #0b2b4a;
+            --text-muted: #6b7f99;
+            --text-white: #ffffff;
+            --border-color: #e9eef4;
+            --border-input: #e2eaf2;
+            --shadow: 0 2px 8px rgba(0,0,0,0.04);
+            --shadow-hover: 0 8px 25px rgba(0,0,0,0.08);
+            --shadow-modal: 0 20px 60px rgba(0,0,0,0.15);
+            --input-bg: #f8faff;
+            --transition: 0.3s ease;
+            --success-bg: #d4edda;
+            --success-text: #155724;
+            --danger-bg: #f8d7da;
+            --danger-text: #721c24;
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0d1117;
+            --bg-secondary: #161b22;
+            --bg-sidebar: #0d1117;
+            --bg-sidebar-hover: rgba(255,255,255,0.05);
+            --bg-card: #161b22;
+            --bg-modal: #161b22;
+            --text-primary: #e6edf3;
+            --text-secondary: #f0f6fc;
+            --text-muted: #8b949e;
+            --text-white: #e6edf3;
+            --border-color: #30363d;
+            --border-input: #30363d;
+            --shadow: 0 2px 8px rgba(0,0,0,0.3);
+            --shadow-hover: 0 8px 25px rgba(0,0,0,0.4);
+            --shadow-modal: 0 20px 60px rgba(0,0,0,0.5);
+            --input-bg: #0d1117;
+            --success-bg: #1a3a2a;
+            --success-text: #7ee8a0;
+            --danger-bg: #3a1a1a;
+            --danger-text: #f8a0a0;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { background: var(--bg-primary); color: var(--text-primary); transition: background var(--transition), color var(--transition); }
+        button { cursor: pointer; }
+        
+        .sidebar {
+            position: fixed; left: 0; top: 0; width: 250px; height: 100vh;
+            background: var(--bg-sidebar); color: var(--text-white); padding: 24px 0;
+            overflow-y: auto; z-index: 1000; transition: transform 0.3s, background var(--transition);
+        }
+        .sidebar-brand { padding: 0 24px 28px; font-size: 22px; font-weight: 700;
+            border-bottom: 1px solid rgba(255,255,255,0.08); display: flex; align-items: center; gap: 12px; }
+        .sidebar-brand i { color: #4a9eff; font-size: 28px; }
+        .sidebar-brand span { color: white; }
+        .sidebar-menu { padding: 20px 12px; }
+        .sidebar-menu .label { font-size: 11px; text-transform: uppercase; color: rgba(255,255,255,0.35);
+            padding: 0 12px 8px; letter-spacing: 1px; }
+        .sidebar-menu a { display: flex; align-items: center; gap: 14px; padding: 12px 16px;
+            border-radius: 12px; color: rgba(255,255,255,0.7); font-weight: 500;
+            transition: 0.2s; margin-bottom: 2px; text-decoration: none; }
+        .sidebar-menu a:hover { background: var(--bg-sidebar-hover); color: white; }
+        .sidebar-menu a.active { background: #2a7de1; color: white; }
+        .sidebar-menu a i { width: 20px; }
+        .sidebar-footer { padding: 20px 24px; border-top: 1px solid rgba(255,255,255,0.08); }
+        .sidebar-footer button { width: 100%; padding: 10px; background: rgba(255,255,255,0.08);
+            border: none; border-radius: 10px; color: rgba(255,255,255,0.7);
+            font-weight: 500; transition: 0.2s; cursor: pointer; }
+        .sidebar-footer button:hover { background: rgba(255,255,255,0.15); color: white; }
+        
+        .main-content { margin-left: 250px; padding: 24px 32px; min-height: 100vh; }
+        .top-bar { display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+        .top-bar h1 { font-size: 26px; font-weight: 700; color: var(--text-secondary); }
+        .top-bar h1 span { color: var(--text-muted); font-weight: 400; font-size: 16px; }
+        
+        .user-badge { display: flex; align-items: center; gap: 10px; padding: 8px 18px;
+            background: var(--bg-card); border-radius: 40px; border: 1px solid var(--border-color); }
+        .user-badge i { color: #2a7de1; font-size: 18px; }
+        .user-badge span { color: var(--text-primary); }
+        
+        .logout-btn { background: none; border: none; color: var(--text-muted); font-size: 18px;
+            cursor: pointer; padding: 8px; transition: 0.2s; }
+        .logout-btn:hover { color: #dc3545; }
+
+        .theme-toggle {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 40px;
+            padding: 8px 14px;
+            color: var(--text-primary);
+            font-size: 16px;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .theme-toggle:hover { transform: scale(1.05); }
+
+        .add-btn {
+            padding: 8px 20px;
+            background: #2a7de1;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .add-btn:hover { background: #1a6ad0; transform: translateY(-2px); }
+
+        .table-container { background: var(--bg-card); border-radius: 16px; border: 1px solid var(--border-color); padding: 20px 24px; }
+        .table-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px; }
+        .table-header h3 { font-size: 18px; color: var(--text-secondary); }
+        .table-responsive { overflow-x: auto; max-height: 400px; overflow-y: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th { text-align: left; padding: 10px 10px 10px 0; color: var(--text-muted);
+            font-weight: 600; border-bottom: 2px solid var(--border-color); position: sticky; top: 0; background: var(--bg-card); z-index: 10; }
+        td { padding: 9px 10px 9px 0; border-bottom: 1px solid var(--border-color); color: var(--text-primary); }
+        .role-badge { display: inline-block; padding: 2px 12px; border-radius: 40px; font-size: 11px; font-weight: 600; }
+        .role-badge.admin { background: #cce5ff; color: #004085; }
+        .role-badge.manager { background: #d4edda; color: #155724; }
+        .role-badge.staff { background: #e2e3e5; color: #383d41; }
+
+        .action-btn { background: none; border: none; color: var(--text-muted); cursor: pointer;
+            padding: 4px 8px; font-size: 14px; transition: 0.2s; }
+        .action-btn:hover { color: #2a7de1; }
+        .action-btn.danger:hover { color: #dc3545; }
+
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+        }
+        .modal.active { display: flex; }
+        .modal-box {
+            background: var(--bg-modal);
+            border-radius: 20px;
+            padding: 32px;
+            width: 450px;
+            max-width: 95%;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-modal);
+        }
+        .modal-box h3 { margin-bottom: 20px; color: var(--text-secondary); display: flex; align-items: center; gap: 12px; }
+        .modal-box .input-group { margin-bottom: 14px; }
+        .modal-box .input-group label { display: block; font-weight: 500; color: var(--text-secondary); margin-bottom: 4px; font-size: 14px; }
+        .modal-box .input-group input, .modal-box .input-group select {
+            width: 100%; padding: 10px 14px; border: 2px solid var(--border-input);
+            border-radius: 10px; font-size: 14px; background: var(--input-bg); color: var(--text-primary); }
+        .modal-box .input-group input:focus, .modal-box .input-group select:focus { border-color: #2a7de1; outline: none; }
+        .modal-actions { display: flex; gap: 12px; margin-top: 20px; }
+        .modal-actions button { padding: 10px 24px; border: none; border-radius: 10px; font-weight: 500; cursor: pointer; transition: 0.2s; }
+        .modal-actions .save-btn { background: #2a7de1; color: white; }
+        .modal-actions .save-btn:hover { background: #1a6ad0; transform: translateY(-2px); }
+        .modal-actions .cancel-btn { background: var(--border-color); color: var(--text-primary); }
+        .modal-actions .cancel-btn:hover { background: var(--text-muted); color: white; }
+
+        #toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #28a745;
+            color: white;
+            padding: 14px 28px;
+            border-radius: 12px;
+            font-weight: 500;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+            z-index: 9999;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        #toast.show { transform: translateY(0); opacity: 1; }
+        #toast i { font-size: 18px; }
+
+        .mobile-toggle { display: none; background: none; border: none; font-size: 24px;
+            color: var(--text-secondary); cursor: pointer; }
+        .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 999; }
+        .overlay.active { display: block; }
+
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); }
+            .main-content { margin-left: 0; padding: 16px; }
+            .mobile-toggle { display: block; }
+            .top-bar { flex-direction: column; align-items: stretch; }
+            .top-bar > div:last-child { display: flex; flex-wrap: wrap; gap: 8px; }
+            .modal-box { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand"><i class="fas fa-wifi"></i><span>ISP Muhammad Shah</span></div>
+        <nav class="sidebar-menu">
+            <div class="label">Main</div>
+            <a href="dashboard.html"><i class="fas fa-chart-pie"></i> Dashboard</a>
+            <a href="customers.html"><i class="fas fa-users"></i> Customers</a>
+            <a href="payments.html"><i class="fas fa-credit-card"></i> Payments</a>
+            <a href="reports.html"><i class="fas fa-file-alt"></i> Reports</a>
+            <div class="label" style="margin-top:20px;">Management</div>
+            <a href="expenses.html"><i class="fas fa-money-bill-wave"></i> Expenses</a>
+            <div class="label">Administration</div>
+            <a href="users.html" class="active"><i class="fas fa-users-cog"></i> Users</a>
+            <a href="activity.html"><i class="fas fa-history"></i> Activity Log</a>
+            <div class="label">Settings</div>
+            <a href="settings.html"><i class="fas fa-cog"></i> Settings</a>
+        </nav>
+        <div class="sidebar-footer">
+            <button onclick="handleLogout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+        </div>
+    </aside>
+
+    <div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
+    <div id="toast"><i class="fas fa-check-circle"></i> <span id="toastMessage">Success!</span></div>
+
+    <!-- ADD USER MODAL -->
+    <div class="modal" id="addModal">
+        <div class="modal-box">
+            <h3><i class="fas fa-user-plus"></i> Add New User</h3>
+            <form id="addUserForm">
+                <div class="input-group">
+                    <label>Username</label>
+                    <input type="text" id="newUsername" placeholder="Enter username" required />
+                </div>
+                <div class="input-group">
+                    <label>Password</label>
+                    <input type="password" id="newPassword" placeholder="Enter password" required minlength="6" />
+                </div>
+                <div class="input-group">
+                    <label>Email</label>
+                    <input type="email" id="newEmail" placeholder="Enter email" required />
+                </div>
+                <div class="input-group">
+                    <label>Role</label>
+                    <select id="newRole">
+                        <option value="staff">Staff</option>
+                        <option value="manager">Manager</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="save-btn"><i class="fas fa-save"></i> Add User</button>
+                    <button type="button" class="cancel-btn" onclick="closeModal('addModal')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <main class="main-content">
+        <div class="top-bar">
+            <div>
+                <button class="mobile-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+                <h1>Users <span>· Manage system users</span></h1>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                <button class="theme-toggle" onclick="toggleTheme()">
+                    <i class="fas fa-moon" id="themeIcon"></i>
+                    <span id="themeText">Dark Mode</span>
+                </button>
+                <div class="user-badge"><i class="fas fa-user-circle"></i><span id="userDisplay">admin</span></div>
+                <button class="logout-btn" onclick="handleLogout()"><i class="fas fa-sign-out-alt"></i></button>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <div class="table-header">
+                <h3><i class="fas fa-list"></i> All Users (<span id="totalCount">0</span>)</h3>
+                <button class="add-btn" onclick="openAddModal()">
+                    <i class="fas fa-plus"></i> Add User
+                </button>
+            </div>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Username</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Created</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script src="js/backup.js"></script>
+    <script>
+        // =============================================
+        // THEME
+        // =============================================
+
+        function toggleTheme() {
+            const html = document.documentElement;
+            const currentTheme = html.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            html.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            updateThemeUI(newTheme);
+        }
+
+        function updateThemeUI(theme) {
+            const icon = document.getElementById('themeIcon');
+            const text = document.getElementById('themeText');
+            if (theme === 'dark') {
+                icon.className = 'fas fa-sun';
+                text.textContent = 'Light Mode';
+            } else {
+                icon.className = 'fas fa-moon';
+                text.textContent = 'Dark Mode';
+            }
+        }
+
+        function loadTheme() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            updateThemeUI(savedTheme);
+        }
+
+        // =============================================
+        // TOAST
+        // =============================================
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const msg = document.getElementById('toastMessage');
+            msg.textContent = message;
+            toast.className = 'show';
+            if (type === 'error') { toast.style.background = '#dc3545'; }
+            else if (type === 'warning') { toast.style.background = '#fd7e14'; }
+            else { toast.style.background = '#28a745'; }
+            clearTimeout(toast._timeout);
+            toast._timeout = setTimeout(() => { toast.className = ''; }, 3500);
+        }
+
+        // =============================================
+        // MODALS
+        // =============================================
+
+        function openAddModal() {
+            document.getElementById('addModal').classList.add('active');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+            document.getElementById('addUserForm').reset();
+        }
+
+        // =============================================
+        // RENDER USERS
+        // =============================================
+
+        function renderUsers() {
+            const users = getUsers();
+            const tbody = document.getElementById('usersTableBody');
+            document.getElementById('totalCount').textContent = users.length;
+
+            if (users.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:40px;color:var(--text-muted);">No users found</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = users.map((u, index) => `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td><strong>${u.username}</strong> ${u.username === 'admin' ? '⭐' : ''}</td>
+                    <td>${u.email}</td>
+                    <td><span class="role-badge ${u.role}">${u.role.toUpperCase()}</span></td>
+                    <td>${u.created || 'N/A'}</td>
+                    <td>
+                        ${u.username !== 'admin' ? `
+                            <button class="action-btn danger" onclick="deleteUser('${u.username}')" title="Delete">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        ` : `
+                            <span style="color:var(--text-muted);font-size:12px;">Protected</span>
+                        `}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // =============================================
+        // ADD USER
+        // =============================================
+
+        document.getElementById('addUserForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const username = document.getElementById('newUsername').value.trim();
+            const password = document.getElementById('newPassword').value;
+            const email = document.getElementById('newEmail').value.trim();
+            const role = document.getElementById('newRole').value;
+
+            if (!username || !password || !email) {
+                showToast('Please fill all fields', 'error');
+                return;
+            }
+
+            if (password.length < 6) {
+                showToast('Password must be at least 6 characters', 'error');
+                return;
+            }
+
+            if (!email.includes('@')) {
+                showToast('Please enter a valid email', 'error');
+                return;
+            }
+
+            const result = addUser(username, password, email, role);
+            if (result) {
+                closeModal('addModal');
+                renderUsers();
+                showToast(`User "${username}" added successfully!`);
+                logActivity('User Added', `Added user: ${username} with role: ${role}`);
+            } else {
+                showToast('Username already exists!', 'error');
+            }
+        });
+
+        // =============================================
+        // DELETE USER
+        // =============================================
+
+        function deleteUser(username) {
+            if (username === 'admin') {
+                showToast('Cannot delete admin user!', 'error');
+                return;
+            }
+            if (confirm(`Are you sure you want to delete user "${username}"?`)) {
+                const result = deleteUser(username);
+                if (result) {
+                    renderUsers();
+                    showToast(`User "${username}" deleted!`);
+                    logActivity('User Deleted', `Deleted user: ${username}`);
+                }
+            }
+        }
+
+        // =============================================
+        // AUTH
+        // =============================================
+
+        function checkAuth() {
+            if (localStorage.getItem('loggedIn') !== 'true') {
+                window.location.href = 'index.html';
+            }
+            // Check if user has admin role
+            const currentUser = getCurrentUser();
+            const user = getUserByUsername(currentUser);
+            if (user && user.role !== 'admin') {
+                // Redirect non-admin users
+                window.location.href = 'dashboard.html';
+            }
+        }
+
+        function handleLogout() {
+            localStorage.removeItem('loggedIn');
+            localStorage.removeItem('currentUser');
+            window.location.href = 'index.html';
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('overlay');
+            sidebar.classList.toggle('open');
+            overlay.classList.toggle('active');
+        }
+
+        // =============================================
+        // INIT
+        // =============================================
+
+        loadTheme();
+        checkAuth();
+        document.getElementById('userDisplay').textContent = getCurrentUser();
+        renderUsers();
+
+        document.getElementById('addModal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal('addModal');
+        });
+    </script>
+</body>
+</html>
