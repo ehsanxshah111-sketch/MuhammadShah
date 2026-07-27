@@ -1,5 +1,93 @@
 // =============================================
-// ACTIVITY LOG - FULLY WORKING
+// GITHUB DATA SYNC - SHARED ACROSS ALL DEVICES
+// =============================================
+
+const GITHUB_USERNAME = 'ehsanshah111-skech';
+const GITHUB_REPO = 'isp-manager';
+const GITHUB_BRANCH = 'main';
+
+// GitHub raw URLs for data files
+const CUSTOMERS_URL = `https://raw.githubusercontent.com/${GITHUB_USERNAME}/${GITHUB_REPO}/${GITHUB_BRANCH}/data/customers.json`;
+const EXPENSES_URL = `https://raw.githubusercontent.com/${GITHUB_USERNAME}/${GITHUB_REPO}/${GITHUB_BRANCH}/data/expenses.json`;
+const USERS_URL = `https://raw.githubusercontent.com/${GITHUB_USERNAME}/${GITHUB_REPO}/${GITHUB_BRANCH}/data/users.json`;
+
+// =============================================
+// LOAD DATA FROM GITHUB ON PAGE LOAD
+// =============================================
+
+async function loadAllDataFromGitHub() {
+    console.log('📥 Loading data from GitHub...');
+    let loaded = false;
+
+    try {
+        // Load customers
+        const customersResponse = await fetch(CUSTOMERS_URL);
+        if (customersResponse.ok) {
+            const customers = await customersResponse.json();
+            if (Array.isArray(customers) && customers.length > 0) {
+                localStorage.setItem('customersData', JSON.stringify(customers));
+                console.log('✅ Loaded ' + customers.length + ' customers from GitHub');
+                loaded = true;
+            }
+        }
+
+        // Load expenses
+        const expensesResponse = await fetch(EXPENSES_URL);
+        if (expensesResponse.ok) {
+            const expenses = await expensesResponse.json();
+            if (Array.isArray(expenses)) {
+                localStorage.setItem('expensesData', JSON.stringify(expenses));
+                console.log('✅ Loaded ' + expenses.length + ' expenses from GitHub');
+                loaded = true;
+            }
+        }
+
+        if (loaded) {
+            console.log('✅ All data loaded from GitHub successfully!');
+            showToast('✅ Data loaded from GitHub!');
+            // Reload page to show data
+            setTimeout(() => location.reload(), 500);
+        } else {
+            console.log('⚠️ No data found on GitHub');
+        }
+    } catch (e) {
+        console.log('⚠️ Could not load from GitHub:', e.message);
+    }
+}
+
+// =============================================
+// CHECK AND LOAD ON PAGE START
+// =============================================
+
+// Run when page loads
+document.addEventListener('DOMContentLoaded', function() {
+    // Check if data exists in localStorage
+    const localCustomers = JSON.parse(localStorage.getItem('customersData') || '[]');
+    if (localCustomers.length === 0) {
+        // If no local data, load from GitHub
+        setTimeout(loadAllDataFromGitHub, 500);
+    } else {
+        console.log('📦 Using local data: ' + localCustomers.length + ' customers');
+    }
+});
+
+// =============================================
+// MANUAL LOAD FUNCTION (for button click)
+// =============================================
+
+function loadCustomersFromGitHub() {
+    loadAllDataFromGitHub();
+}
+
+// =============================================
+// EXPOSE FUNCTIONS
+// =============================================
+
+window.loadAllDataFromGitHub = loadAllDataFromGitHub;
+window.loadCustomersFromGitHub = loadCustomersFromGitHub;
+
+// =============================================
+// ACTIVITY LOG FUNCTIONS
 // =============================================
 
 function getActivityLog() {
@@ -43,6 +131,10 @@ function clearActivityLog() {
         window.dispatchEvent(new Event('storage'));
     }
 }
+
+// =============================================
+// TOAST NOTIFICATION
+// =============================================
 
 function showToast(message, type = 'success') {
     let toast = document.getElementById('toast');
@@ -89,291 +181,10 @@ function showToast(message, type = 'success') {
 }
 
 // =============================================
-// MULTIPLE USERS SYSTEM
-// =============================================
-
-function getUsers() {
-    try {
-        const data = localStorage.getItem('usersData');
-        if (data) {
-            const parsed = JSON.parse(data);
-            if (Array.isArray(parsed) && parsed.length > 0) { return parsed; }
-        }
-    } catch(e) {}
-    const defaultUsers = [
-        { id: 1, username: 'admin', password: 'admin123', email: 'admin@ispmanager.com', role: 'admin', created: '2026-01-01' },
-        { id: 2, username: 'manager', password: 'manager123', email: 'manager@ispmanager.com', role: 'manager', created: '2026-01-01' },
-        { id: 3, username: 'staff', password: 'staff123', email: 'staff@ispmanager.com', role: 'staff', created: '2026-01-01' }
-    ];
-    localStorage.setItem('usersData', JSON.stringify(defaultUsers));
-    return defaultUsers;
-}
-
-function getCurrentUser() {
-    return localStorage.getItem('currentUser') || 'admin';
-}
-
-function setCurrentUser(username) {
-    localStorage.setItem('currentUser', username);
-}
-
-function getUserByUsername(username) {
-    const users = getUsers();
-    return users.find(u => u.username === username);
-}
-
-function authenticateUser(username, password) {
-    const user = getUserByUsername(username);
-    if (user && user.password === password) {
-        setCurrentUser(username);
-        localStorage.setItem('loggedIn', 'true');
-        localStorage.setItem('username', username);
-        logActivity('Login', `User ${username} logged in`);
-        return user;
-    }
-    return null;
-}
-
-function addUser(username, password, email, role = 'staff') {
-    const users = getUsers();
-    if (users.find(u => u.username === username)) { return false; }
-    const newUser = {
-        id: users.length + 1,
-        username: username,
-        password: password,
-        email: email,
-        role: role,
-        created: new Date().toISOString().slice(0, 10)
-    };
-    users.push(newUser);
-    localStorage.setItem('usersData', JSON.stringify(users));
-    logActivity('User Added', `Added user: ${username} (${role})`);
-    return true;
-}
-
-function deleteUser(username) {
-    if (username === 'admin') { return false; }
-    let users = getUsers();
-    users = users.filter(u => u.username !== username);
-    localStorage.setItem('usersData', JSON.stringify(users));
-    logActivity('User Deleted', `Deleted user: ${username}`);
-    return true;
-}
-
-// =============================================
-// BACKUP SYSTEM
-// =============================================
-
-function backupData() {
-    const data = {
-        customers: localStorage.getItem('customersData'),
-        expenses: localStorage.getItem('expensesData'),
-        users: localStorage.getItem('usersData'),
-        settings: localStorage.getItem('userSettings'),
-        editableContent: localStorage.getItem('editableContent'),
-        activityLog: localStorage.getItem('activityLog'),
-        backupDate: new Date().toISOString(),
-        version: '2.0'
-    };
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `isp_backup_${new Date().toISOString().slice(0,10)}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-    showToast('Backup downloaded successfully! ✅');
-    logActivity('Backup', 'Data backup downloaded');
-}
-
-function restoreData() {
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.accept = '.json';
-    input.onchange = function(e) {
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = function(ev) {
-            try {
-                const data = JSON.parse(ev.target.result);
-                if (data.customers) localStorage.setItem('customersData', data.customers);
-                if (data.expenses) localStorage.setItem('expensesData', data.expenses);
-                if (data.users) localStorage.setItem('usersData', data.users);
-                if (data.settings) localStorage.setItem('userSettings', data.settings);
-                if (data.editableContent) localStorage.setItem('editableContent', data.editableContent);
-                if (data.activityLog) localStorage.setItem('activityLog', data.activityLog);
-                showToast('Restore complete! Refreshing...');
-                logActivity('Restore', 'Data restored from backup');
-                setTimeout(() => { location.reload(); }, 1500);
-            } catch(err) {
-                showToast('Invalid backup file!', 'error');
-            }
-        };
-        reader.readAsText(file);
-    };
-    input.click();
-}
-
-// =============================================
-// MONTHLY COMPARISON
-// =============================================
-
-function getCustomersFromStorage() {
-    try {
-        const data = localStorage.getItem('customersData');
-        if (data) {
-            const parsed = JSON.parse(data);
-            if (Array.isArray(parsed)) { return parsed; }
-        }
-    } catch(e) {}
-    return [];
-}
-
-function getMonthlyComparison() {
-    const customers = getCustomersFromStorage();
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    const currentDate = new Date();
-    const currentMonth = currentDate.getMonth();
-    const currentYear = currentDate.getFullYear();
-    let data = [];
-    let prevRevenue = 0;
-    for (let i = 0; i < 12; i++) {
-        const monthIndex = (currentMonth - i + 12) % 12;
-        const monthName = months[monthIndex];
-        const year = currentYear - (i >= currentMonth + 1 ? 1 : 0);
-        const monthCustomers = customers.filter(c => {
-            if (!c.connectionDate) return false;
-            return c.connectionDate.startsWith(monthName);
-        });
-        const count = monthCustomers.length;
-        const revenue = monthCustomers.reduce((sum, c) => sum + c.monthly, 0);
-        const dues = monthCustomers.reduce((sum, c) => sum + (c.pendingDues || 0), 0);
-        const paid = monthCustomers.filter(c => c.payment === 'Paid' || c.payment === '1 YEAR ADVANCED').length;
-        const change = prevRevenue > 0 ? ((revenue - prevRevenue) / prevRevenue * 100) : 0;
-        data.push({ month: monthName, year: year, customers: count, revenue: revenue, dues: dues, paid: paid, change: change });
-        prevRevenue = revenue;
-    }
-    return data.reverse();
-}
-
-// =============================================
-// CUSTOMER PROFILE
-// =============================================
-
-function getCustomerProfile(customerId) {
-    const customers = getCustomersFromStorage();
-    return customers.find(c => c.id === customerId);
-}
-
-function getCustomerPaymentHistory(customerId) {
-    const customer = getCustomerProfile(customerId);
-    if (!customer) return [];
-    const history = [];
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    const currentMonth = new Date().getMonth();
-    const currentYear = new Date().getFullYear();
-    for (let i = 0; i < 6; i++) {
-        const monthIndex = (currentMonth - i + 12) % 12;
-        const monthName = months[monthIndex];
-        const year = currentYear - (i >= currentMonth + 1 ? 1 : 0);
-        const isPaid = customer.payment === 'Paid' || customer.payment === '1 YEAR ADVANCED';
-        history.push({
-            month: `${monthName} ${year}`,
-            amount: customer.monthly,
-            status: isPaid ? 'Paid' : 'Unpaid',
-            date: `${monthName} 15, ${year}`
-        });
-    }
-    return history.reverse();
-}
-
-// =============================================
-// SMS/WHATSAPP FUNCTIONS
-// =============================================
-
-function sendSMS(phoneNumber, message) {
-    console.log(`📱 SENDING SMS to ${phoneNumber}: ${message}`);
-    logActivity('SMS Sent', `To: ${phoneNumber} | Message: ${message.substring(0, 50)}...`);
-    return true;
-}
-
-function sendWhatsApp(phoneNumber, message) {
-    console.log(`📱 SENDING WHATSAPP to ${phoneNumber}: ${message}`);
-    logActivity('WhatsApp Sent', `To: ${phoneNumber} | Message: ${message.substring(0, 50)}...`);
-    return true;
-}
-
-function sendPaymentReminder(customer) {
-    if (!customer || !customer.phone) {
-        showToast('Customer has no phone number!', 'error');
-        return false;
-    }
-    const message = `Dear ${customer.name},\n\nYour ISP bill of PKR ${customer.monthly} is due.\nPlease pay at your earliest convenience.\n\nThank you for choosing ISP Muhammad Shah.`;
-    sendSMS(customer.phone, message);
-    sendWhatsApp(customer.phone, message);
-    showToast(`✅ Reminder sent to ${customer.name} (${customer.phone})`, 'success');
-    logActivity('Payment Reminder', `Sent to ${customer.name} (${customer.id})`);
-    return true;
-}
-
-function sendBulkReminders() {
-    const customers = getCustomersFromStorage();
-    const unpaid = customers.filter(c => c.payment === 'Unpaid' && c.phone && c.phone.length > 0);
-    if (unpaid.length === 0) {
-        showToast('No unpaid customers with phone numbers!');
-        return;
-    }
-    let count = 0;
-    const batch = unpaid.slice(0, 10);
-    batch.forEach(c => {
-        const success = sendPaymentReminder(c);
-        if (success) count++;
-    });
-    showToast(`📱 Sent reminders to ${count} customers (${unpaid.length} total unpaid with phone)`);
-    logActivity('Bulk Reminders Sent', `Sent to ${count} customers`);
-}
-
-function sendBulkSMS() {
-    const customers = getCustomersFromStorage();
-    const unpaid = customers.filter(c => c.payment === 'Unpaid' && c.phone && c.phone.length > 0);
-    if (unpaid.length === 0) {
-        showToast('No unpaid customers with phone numbers!');
-        return;
-    }
-    let count = 0;
-    const batch = unpaid.slice(0, 10);
-    batch.forEach(c => {
-        const message = `Dear ${c.name}, your ISP bill of PKR ${c.monthly} is due. Pay now. Thank you.`;
-        const sent = sendSMS(c.phone, message);
-        if (sent) count++;
-    });
-    showToast(`📱 Sent SMS to ${count} customers (${unpaid.length} total unpaid with phone)`);
-    logActivity('Bulk SMS Sent', `Sent to ${count} customers`);
-}
-
-// =============================================
-// EXPOSE FUNCTIONS GLOBALLY
+// EXPOSE ACTIVITY LOG FUNCTIONS
 // =============================================
 
 window.getActivityLog = getActivityLog;
 window.logActivity = logActivity;
 window.clearActivityLog = clearActivityLog;
-window.getUsers = getUsers;
-window.getCurrentUser = getCurrentUser;
-window.getUserByUsername = getUserByUsername;
-window.authenticateUser = authenticateUser;
-window.addUser = addUser;
-window.deleteUser = deleteUser;
-window.backupData = backupData;
-window.restoreData = restoreData;
-window.getMonthlyComparison = getMonthlyComparison;
-window.getCustomersFromStorage = getCustomersFromStorage;
-window.getCustomerProfile = getCustomerProfile;
-window.getCustomerPaymentHistory = getCustomerPaymentHistory;
-window.sendSMS = sendSMS;
-window.sendWhatsApp = sendWhatsApp;
-window.sendPaymentReminder = sendPaymentReminder;
-window.sendBulkReminders = sendBulkReminders;
-window.sendBulkSMS = sendBulkSMS;
 window.showToast = showToast;
