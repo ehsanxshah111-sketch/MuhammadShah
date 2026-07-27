@@ -6,6 +6,7 @@
     <title>Customers · ISP Muhammad Shah</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
     <style>
+        /* ===== YOUR EXISTING CSS - KEEP SAME ===== */
         :root {
             --bg-primary: #f0f4f9;
             --bg-secondary: #ffffff;
@@ -529,8 +530,14 @@
         </div>
     </main>
 
-    <script src="js/backup.js"></script>
     <script>
+        // =============================================
+        // ===== FIXED: GITHUB DATA LOADING =====
+        // =============================================
+
+        // ===== YOUR GITHUB RAW URL =====
+        const GITHUB_RAW_URL = 'https://raw.githubusercontent.com/ehsanxshah111-sketch/MuhammadShah/main';
+
         // =============================================
         // THEME
         // =============================================
@@ -606,6 +613,81 @@
             document.getElementById('editPayment').value = c.payment;
             
             openModal('editModal');
+        }
+
+        // =============================================
+        // ===== FIXED: LOAD DATA FROM GITHUB =====
+        // =============================================
+
+        async function loadDataFromGitHub() {
+            const toast = document.getElementById('toast');
+            const msg = document.getElementById('toastMessage');
+            msg.textContent = 'Loading data from GitHub...';
+            toast.className = 'show';
+            toast.style.background = '#fd7e14';
+            
+            try {
+                console.log('📥 Loading from GitHub...');
+                
+                // Load customers.json from GitHub RAW
+                const response = await fetch(`${GITHUB_RAW_URL}/data/customers.json`);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const customers = await response.json();
+                console.log(`✅ Loaded ${customers.length} customers from GitHub`);
+                
+                // Save to localStorage
+                localStorage.setItem('customersData', JSON.stringify(customers));
+                
+                // Update the display
+                renderCustomers(customers);
+                document.getElementById('totalCount').textContent = customers.length;
+                document.getElementById('visibleCount').textContent = customers.length;
+                
+                const totalDues = customers.reduce((sum, c) => sum + (c.pendingDues || 0), 0);
+                document.getElementById('totalDues').textContent = 'PKR ' + totalDues.toLocaleString();
+                document.getElementById('totalDuesDisplay').textContent = 'PKR ' + totalDues.toLocaleString();
+                
+                // Show success
+                msg.textContent = `✅ Loaded ${customers.length} customers from GitHub!`;
+                toast.style.background = '#28a745';
+                setTimeout(() => { toast.className = ''; }, 3000);
+                
+                // Log activity
+                logActivity('Data Loaded', `Loaded ${customers.length} customers from GitHub`);
+                
+            } catch (error) {
+                console.error('❌ Error loading from GitHub:', error);
+                msg.textContent = '❌ Failed to load data from GitHub. Check your internet connection.';
+                toast.style.background = '#dc3545';
+                setTimeout(() => { toast.className = ''; }, 4000);
+            }
+        }
+
+        // =============================================
+        // ===== AUTO-LOAD DATA ON PAGE OPEN =====
+        // =============================================
+
+        async function autoLoadData() {
+            // First check if we already have data in localStorage
+            let customers = getCustomers();
+            
+            if (customers.length === 0) {
+                // No data - load from GitHub automatically
+                console.log('🔄 No local data found. Auto-loading from GitHub...');
+                await loadDataFromGitHub();
+            } else {
+                console.log(`📂 Using cached data: ${customers.length} customers`);
+                renderCustomers(customers);
+                document.getElementById('totalCount').textContent = customers.length;
+                document.getElementById('visibleCount').textContent = customers.length;
+                const totalDues = customers.reduce((sum, c) => sum + (c.pendingDues || 0), 0);
+                document.getElementById('totalDues').textContent = 'PKR ' + totalDues.toLocaleString();
+                document.getElementById('totalDuesDisplay').textContent = 'PKR ' + totalDues.toLocaleString();
+            }
         }
 
         // =============================================
@@ -881,6 +963,41 @@
         }
 
         // =============================================
+        // ===== ACTIVITY LOG FUNCTION =====
+        // =============================================
+
+        function logActivity(action, details) {
+            try {
+                const logs = JSON.parse(localStorage.getItem('activityLog') || '[]');
+                logs.unshift({
+                    id: Date.now(),
+                    timestamp: new Date().toISOString(),
+                    user: localStorage.getItem('username') || 'admin',
+                    action: action,
+                    details: details
+                });
+                if (logs.length > 500) logs.length = 500;
+                localStorage.setItem('activityLog', JSON.stringify(logs));
+            } catch(e) {}
+        }
+
+        // =============================================
+        // TOAST
+        // =============================================
+
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const msg = document.getElementById('toastMessage');
+            msg.textContent = message;
+            toast.className = 'show';
+            if (type === 'error') { toast.style.background = '#dc3545'; }
+            else if (type === 'warning') { toast.style.background = '#fd7e14'; }
+            else { toast.style.background = '#28a745'; }
+            clearTimeout(toast._timeout);
+            toast._timeout = setTimeout(() => { toast.className = ''; }, 3500);
+        }
+
+        // =============================================
         // AUTH
         // =============================================
 
@@ -913,14 +1030,8 @@
         
         document.getElementById('monthFilter').value = 'all';
         
-        const customers = getCustomers();
-        renderCustomers(customers);
-        document.getElementById('totalCount').textContent = customers.length;
-        document.getElementById('visibleCount').textContent = customers.length;
-        
-        const totalDues = customers.reduce((sum, c) => sum + (c.pendingDues || 0), 0);
-        document.getElementById('totalDues').textContent = 'PKR ' + totalDues.toLocaleString();
-        document.getElementById('totalDuesDisplay').textContent = 'PKR ' + totalDues.toLocaleString();
+        // ===== AUTO-LOAD DATA ON PAGE OPEN =====
+        autoLoadData();
 
         document.querySelectorAll('.modal').forEach(modal => {
             modal.addEventListener('click', function(e) {
