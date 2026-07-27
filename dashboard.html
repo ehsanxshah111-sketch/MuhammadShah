@@ -126,6 +126,21 @@
         }
         .theme-toggle:hover { transform: scale(1.05); }
 
+        .load-btn {
+            padding: 8px 18px;
+            background: #fd7e14;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .load-btn:hover { background: #e66a0b; transform: translateY(-2px); }
+
         .filter-bar { display: flex; gap: 12px; flex-wrap: wrap; align-items: center;
             background: var(--bg-filter); padding: 12px 20px; border-radius: 12px;
             border: 1px solid var(--border-color); margin-bottom: 20px;
@@ -263,6 +278,10 @@
                 <h1>Dashboard <span>· Real-time Overview</span></h1>
             </div>
             <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                <!-- ===== LOAD DATA FROM GITHUB BUTTON ===== -->
+                <button class="load-btn" onclick="loadDataFromGitHub()">
+                    <i class="fas fa-database"></i> Load Data from GitHub
+                </button>
                 <button class="theme-toggle" onclick="toggleTheme()">
                     <i class="fas fa-moon" id="themeIcon"></i>
                     <span id="themeText">Dark Mode</span>
@@ -345,6 +364,93 @@
     </main>
 
     <script>
+        // =============================================
+        // ===== GITHUB DATA LOADING =====
+        // =============================================
+
+        const GITHUB_RAW_URL = 'https://raw.githubusercontent.com/ehsanxshah111-sketch/MuhammadShah/main';
+
+        // =============================================
+        // LOAD DATA FROM GITHUB
+        // =============================================
+
+        async function loadDataFromGitHub() {
+            const toast = document.getElementById('syncToast');
+            const msg = document.getElementById('syncMessage');
+            msg.textContent = 'Loading data from GitHub...';
+            toast.style.background = '#fd7e14';
+            toast.classList.add('show');
+            
+            try {
+                console.log('📥 Loading dashboard data from GitHub...');
+                
+                // Load customers.json from GitHub RAW
+                const response = await fetch(`${GITHUB_RAW_URL}/data/customers.json`);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const customers = await response.json();
+                console.log(`✅ Loaded ${customers.length} customers from GitHub`);
+                
+                // Save to localStorage
+                localStorage.setItem('customersData', JSON.stringify(customers));
+                
+                // Update the display
+                renderDashboard();
+                
+                // Show success
+                msg.textContent = `✅ Loaded ${customers.length} customers from GitHub!`;
+                toast.style.background = '#28a745';
+                setTimeout(() => { toast.classList.remove('show'); }, 3000);
+                
+                // Log activity
+                logActivity('Data Loaded', `Loaded ${customers.length} customers from GitHub on Dashboard`);
+                
+            } catch (error) {
+                console.error('❌ Error loading from GitHub:', error);
+                msg.textContent = '❌ Failed to load data. Check internet connection.';
+                toast.style.background = '#dc3545';
+                setTimeout(() => { toast.classList.remove('show'); }, 4000);
+            }
+        }
+
+        // =============================================
+        // AUTO-LOAD DATA ON PAGE OPEN
+        // =============================================
+
+        async function autoLoadData() {
+            let customers = getCustomers();
+            
+            if (customers.length === 0) {
+                console.log('🔄 No local data found. Auto-loading from GitHub...');
+                await loadDataFromGitHub();
+            } else {
+                console.log(`📂 Using cached data: ${customers.length} customers`);
+                renderDashboard();
+            }
+        }
+
+        // =============================================
+        // ACTIVITY LOG FUNCTION
+        // =============================================
+
+        function logActivity(action, details) {
+            try {
+                const logs = JSON.parse(localStorage.getItem('activityLog') || '[]');
+                logs.unshift({
+                    id: Date.now(),
+                    timestamp: new Date().toISOString(),
+                    user: localStorage.getItem('username') || 'admin',
+                    action: action,
+                    details: details
+                });
+                if (logs.length > 500) logs.length = 500;
+                localStorage.setItem('activityLog', JSON.stringify(logs));
+            } catch(e) {}
+        }
+
         // =============================================
         // THEME
         // =============================================
@@ -616,7 +722,9 @@
         document.getElementById('userDisplay').textContent = localStorage.getItem('username') || 'admin';
         
         document.getElementById('monthFilter').value = 'all';
-        renderDashboard();
+        
+        // ===== AUTO-LOAD DATA ON PAGE OPEN =====
+        autoLoadData();
 
         let lastDataHash = '';
 
