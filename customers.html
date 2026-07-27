@@ -6,7 +6,6 @@
     <title>Customers · ISP Muhammad Shah</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
     <style>
-        /* ===== YOUR EXISTING CSS - KEEP SAME ===== */
         :root {
             --bg-primary: #f0f4f9;
             --bg-secondary: #ffffff;
@@ -447,9 +446,9 @@
                 <h1>Customers <span>· Manage all clients</span></h1>
             </div>
             <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
-                <!-- ===== LOAD DATA FROM GITHUB BUTTON ===== -->
+                <!-- ===== LOAD CUSTOMERS BUTTON ===== -->
                 <button class="load-btn" onclick="loadDataFromGitHub()">
-                    <i class="fas fa-database"></i> Load Data from GitHub
+                    <i class="fas fa-users"></i> Load Customers
                 </button>
                 <button class="theme-toggle" onclick="toggleTheme()">
                     <i class="fas fa-moon" id="themeIcon"></i>
@@ -532,10 +531,9 @@
 
     <script>
         // =============================================
-        // ===== FIXED: GITHUB DATA LOADING =====
+        // ===== GITHUB DATA LOADING =====
         // =============================================
 
-        // ===== YOUR GITHUB RAW URL =====
         const GITHUB_RAW_URL = 'https://raw.githubusercontent.com/ehsanxshah111-sketch/MuhammadShah/main';
 
         // =============================================
@@ -616,20 +614,19 @@
         }
 
         // =============================================
-        // ===== FIXED: LOAD DATA FROM GITHUB =====
+        // ===== LOAD DATA FROM GITHUB =====
         // =============================================
 
         async function loadDataFromGitHub() {
             const toast = document.getElementById('toast');
             const msg = document.getElementById('toastMessage');
-            msg.textContent = 'Loading data from GitHub...';
+            msg.textContent = 'Loading customers from GitHub...';
             toast.className = 'show';
             toast.style.background = '#fd7e14';
             
             try {
                 console.log('📥 Loading from GitHub...');
                 
-                // Load customers.json from GitHub RAW
                 const response = await fetch(`${GITHUB_RAW_URL}/data/customers.json`);
                 
                 if (!response.ok) {
@@ -639,10 +636,8 @@
                 const customers = await response.json();
                 console.log(`✅ Loaded ${customers.length} customers from GitHub`);
                 
-                // Save to localStorage
                 localStorage.setItem('customersData', JSON.stringify(customers));
                 
-                // Update the display
                 renderCustomers(customers);
                 document.getElementById('totalCount').textContent = customers.length;
                 document.getElementById('visibleCount').textContent = customers.length;
@@ -651,32 +646,28 @@
                 document.getElementById('totalDues').textContent = 'PKR ' + totalDues.toLocaleString();
                 document.getElementById('totalDuesDisplay').textContent = 'PKR ' + totalDues.toLocaleString();
                 
-                // Show success
-                msg.textContent = `✅ Loaded ${customers.length} customers from GitHub!`;
+                msg.textContent = `✅ Loaded ${customers.length} customers!`;
                 toast.style.background = '#28a745';
                 setTimeout(() => { toast.className = ''; }, 3000);
                 
-                // Log activity
                 logActivity('Data Loaded', `Loaded ${customers.length} customers from GitHub`);
                 
             } catch (error) {
                 console.error('❌ Error loading from GitHub:', error);
-                msg.textContent = '❌ Failed to load data from GitHub. Check your internet connection.';
+                msg.textContent = '❌ Failed to load data. Check your internet connection.';
                 toast.style.background = '#dc3545';
                 setTimeout(() => { toast.className = ''; }, 4000);
             }
         }
 
         // =============================================
-        // ===== AUTO-LOAD DATA ON PAGE OPEN =====
+        // AUTO-LOAD DATA ON PAGE OPEN
         // =============================================
 
         async function autoLoadData() {
-            // First check if we already have data in localStorage
             let customers = getCustomers();
             
             if (customers.length === 0) {
-                // No data - load from GitHub automatically
                 console.log('🔄 No local data found. Auto-loading from GitHub...');
                 await loadDataFromGitHub();
             } else {
@@ -742,7 +733,7 @@
             visible.textContent = data.length;
 
             if (data.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:40px;color:var(--text-muted);">No customers found. Click "Load Data from GitHub" to load.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="10" style="text-align:center;padding:40px;color:var(--text-muted);">No customers found. Click "Load Customers" to load.</td></tr>`;
                 return;
             }
 
